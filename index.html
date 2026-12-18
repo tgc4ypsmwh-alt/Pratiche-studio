@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Pratiche penali</title>
+<meta name="claude:search" content="Prototipo di gestionale per uno studio penale, pensato per iPhone. Anagrafica clienti con ricerca, elenco pratiche, agenda di scadenze e udienze con urgenza, schede pratica con sequenza delle fasi (indagini, udienza preliminare, primo grado, appello, cassazione), CTU, dibattimento con lista testi, testimoni, registro delle udienze e dei rinvii e provvedimenti sulle prove, sentenza con termini di deposito e impugnazione, appello con motivi nuovi, rito e ricorso per Cassazione con udienza, memorie e decisione, sbocchi delle indagini (archiviazione con opposizione, decreto penale, rinvio a giudizio), arresto e fermo con termini a ore, misure cautelari con udienza GIP e riesame, modifica dei dati, scadenze e backup su file. I dati restano nel browser del dispositivo. Simile a un'agenda forense o a un'app di case management.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pratiche">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1f4d43">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAECElEQVR4nO3dQXITMRCGUUJxD7gLbMlhWXMYjsKCKpcryZ/YnpHULd5bsghp5ZMcO+Px09ef3z/BWz6v/gaoSxxE4iASB5E4iMRBJA4icRCJg0gcROIgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJxEImDSBxE4iASB5E4iMRBJA4icRCJg0gcROIgEgeROIjEQSQOoi+rv4ES/vz6/fofvz3/mP+dlOLkIBIHkTiIxEEkDiJxEImDSBxE4iASB5E4iMRBJA4icRA9Vfvo0Df/ev7/KHWdgJODSBxE4iASB5E4iMRBVO7q82/PP9Kz2XFP8+Zffd7iGXu5k6PFqh3UZcZycVx7sXe7rOldKs9YOo5PxV4xHKTsjLXiKLVvBmk0Y604rr25nxqt7C2Kz1gojvlPUubrNWOhOK69s1h1NtZB9WesEsf7y1FzY92r3YxV4rj24TIV2VhHtJixYhxvKrixTldtxhJxVNglo3WcsUQc127cPR3X+qLLjOvjuH0Jqp26t2s64/o4rt21NMs31mMazbg4jnuHL7WxbtR3xkInxwOL0u7w6DVjoThuVGdjjVNkxpVxtNv3D2g9Y5WT4+G90mj12824LI4jAxc5dT/UfcYSJ8fBhWhxeHSccU0cx0etsLHet8GM60+OU5ag+OHRdMb1cTxs+caaYO2MC+IovstPsceMi0+OE3dG2Z9H3xlnx3HueDUfWbaZceXJcfrYBQ+P1jNOjWPEYNUOj51mXHZyDBq41OHRfcbGT2Uvqh0eIyyZcV4cpfb0IJvNuObk+B/ui7LBjJPiGD1MhUeW/WZccHJMGHL54bHHjDPimPOjWnt4bDnj7JNj2ngLD49tZhwex4sBxs2zsIZdZ9zhdQ4GEQeROIiGx/H6t7MRD5yvv+bMX+x3ndHJQdT16vNxX+0sG8w4I475L0/5H0/R8h1vI77OCN1nnBTHoFv1zv8ojHfsN+Piz1v5N3mvu1bcq++MUz9X9pS7tI641euJu7PsjA+Y/aHDH+6GIzd9PvceB+PumLBkxgcs+ETqQaflkVU7/XG94IwP2ORinwpXgl3bY8Y1v5D+m/OU7VUti4sNZuz9jreyZVy0nnHxU9nL5HftsPpNXOs7Y5XPlb1lBSus1xHtZqwSx0Wp1Rmky4z+ZE8kDiJxEImDSBxE4iASB5E4iMRBJA4icRCJg0gcROIgEgeROIjEQSQOogVvajrL8reS3q7LdYEvODmIxEEkDiJxEImDSBxE4iASB5E4iMRB1Pjlc0ZzchCJg0gcROIgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJxEImDSBxE4iASB5E4iMRBJA4icRCJg0gcROIgEgeROIj+AmX4YKzB8uIPAAAAAElFTkSuQmCC">
+<style>
+:root{--bg:#f3f4f1;--card:#fff;--ink:#1c2321;--mute:#66706c;--line:#dfe2dd;--accent:#1f4d43;--accent-ink:#fff;--warn:#b4570a;--warn-bg:#fbeedd;--bad:#a3261d;--bad-bg:#f9e3e0;--ok:#2f6b3a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121715;--card:#1b2220;--ink:#e8ece9;--mute:#97a39e;--line:#2d3633;--accent:#6fbfa8;--accent-ink:#0d1a16;--warn:#f0a35a;--warn-bg:#3a2a16;--bad:#ff8f84;--bad-bg:#3d1f1c;--ok:#7fcf8e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121715;--card:#1b2220;--ink:#e8ece9;--mute:#97a39e;--line:#2d3633;--accent:#6fbfa8;--accent-ink:#0d1a16;--warn:#f0a35a;--warn-bg:#3a2a16;--bad:#ff8f84;--bad-bg:#3d1f1c;--ok:#7fcf8e;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:84px;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:600;margin:0}
+h1{font-size:30px;line-height:1.15;margin:8px 0 14px}
+h2{font-size:20px;margin:22px 0 8px}
+.grp{font-size:14px;font-weight:600;color:var(--mute);margin:20px 0 6px}
+.grp.bad{color:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.row{display:flex;gap:12px;align-items:center}
+.grow{flex:1;min-width:0}
+.item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);color:inherit;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;font:inherit;cursor:pointer}
+.item .t{font-weight:600}
+.sub{color:var(--mute);font-size:14px}
+.when{min-width:54px;text-align:center;border-radius:8px;padding:6px 4px;background:var(--bg);font-size:13px;line-height:1.2}
+.when b{display:block;font-size:18px}
+.when.bad{background:var(--bad-bg);color:var(--bad)}
+.when.warn{background:var(--warn-bg);color:var(--warn)}
+.chip{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--mute);margin-right:4px}
+.chip.udienza{border-color:var(--accent);color:var(--accent)}
+.chip.termine{border-color:var(--warn);color:var(--warn)}.chip.adempimento{border-color:var(--ok);color:var(--ok)}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:0 0 10px}
+textarea{min-height:76px;resize:vertical}
+label{display:block;font-size:14px;color:var(--mute);margin:0 0 4px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px 16px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent);padding:8px 4px}
+.btn.danger{background:transparent;color:var(--bad)}
+.btn.block{width:100%}
+.chk{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:transparent;flex:none;cursor:pointer;color:var(--ok);font-size:16px;line-height:1}
+.done .t{text-decoration:line-through;color:var(--mute)}
+.search{margin-bottom:12px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:15px}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--accent)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;max-width:200px;background:none;border:0;font:inherit;font-size:13px;color:var(--mute);padding:8px 4px;cursor:pointer}
+nav button[aria-current="page"]{color:var(--accent);font-weight:600}
+nav svg{display:block;margin:0 auto 2px}
+.empty{text-align:center;color:var(--mute);padding:28px 12px}
+.back{margin-left:-4px}
+.note{border-left:3px solid var(--line);padding-left:10px;margin:0 0 10px}
+.fine{font-size:13px;color:var(--mute);margin-top:24px}
+.editbar{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;background:var(--warn-bg);color:var(--warn);font-size:13px;font-weight:600;text-align:center;padding:7px 10px;z-index:9;transform:translateY(-130%);transition:transform .2s;pointer-events:none}.editbar.on{transform:none}
+.undobar{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom,0px));left:12px;right:12px;max-width:520px;margin:0 auto;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:21}.undobar.on{opacity:1;pointer-events:auto}.undobar button{background:none;border:0;color:var(--bg);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.toast{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 14px;border-radius:99px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}.toast.on{opacity:1}
+.chipbtn{border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:99px;padding:6px 12px;font:inherit;font-size:14px;margin:4px 4px 0 0;cursor:pointer}
+.stepper{display:flex;overflow-x:auto;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:6px 0 8px;margin:0 0 10px;border-bottom:1px solid var(--line)}
+.step{flex:none;width:80px;text-align:center;background:none;border:0;font:inherit;color:var(--mute);cursor:pointer;padding:0 2px;position:relative}
+.step i{display:block;width:26px;height:26px;border-radius:50%;margin:0 auto 4px;border:2px solid var(--line);background:var(--card);font-style:normal;font-size:13px;line-height:22px;position:relative;z-index:1}
+.step::before{content:"";position:absolute;top:13px;left:-50%;width:100%;height:2px;background:var(--line)}
+.step:first-child::before{display:none}
+.step.done i{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.step.done::before,.step.cur::before{background:var(--accent)}
+.step.cur i{border-color:var(--accent);color:var(--accent);font-weight:700;border-width:3px;line-height:20px}
+.step.cur{color:var(--ink);font-weight:600}
+.step span{display:block;font-size:12px;line-height:1.2}
+.step small{display:block;font-size:11px;color:var(--mute);min-height:14px}
+.step.end i{background:var(--bad);border-color:var(--bad);color:var(--card)}.step.end{color:var(--bad);font-weight:600;cursor:default}.step.end::before{background:var(--accent)}
+.mini{display:flex;gap:3px;margin-top:8px}.mini b{flex:1;height:4px;border-radius:2px;background:var(--line)}.mini b.d{background:var(--accent);opacity:.5}.mini b.c{background:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav>
+  <button data-go="agenda"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Scadenze</button>
+  <button data-go="list"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Pratiche</button>
+  <button data-go="clients"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Clienti</button>
+  <button data-go="mag"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 4-9 4-9-4z"/><path d="M5 11v5c0 1.5 3 3 7 3s7-1.5 7-3v-5"/></svg>Rubrica</button>
+  <button data-go="cerca"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Cerca</button>
+</nav>
+<div class="toast" id="toast">Salvato ✓</div>
+<div class="undobar" id="undobar"><span>Elemento eliminato.</span><button data-undo="1">Annulla</button></div>
+<div class="editbar" id="editbar">✎ Stai modificando un dato già inserito. Le modifiche si salvano subito.</div>
+<script>
+(function(){
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(function(){});
+var KEY="pratichePenali.v1";var CKEY="pratichePenali.clients.v1";var DKEY="pratichePenali.dirty";var LKEY="pratichePenali.lead";var MKEY="pratichePenali.mag.v1";var SYKEY="pratichePenali.sync";var SY={},pushT=null,pushing=false,again=false,pulling=false;var UNDO=null,undoT=null,SILENT=false,asT=null,flashT=null,ebT=null;var SAVEBTN=/<button class="btn block"(?: style="[^"]*")?>Salva[^<]*<\/button>/g;
+var ADM_RE=/opposizione|lista testi|motivi nuovi|memoria|impugnare|ricorrere|riesame|415-bis|richiesta di|udienza partecipata|trattazione orale/i,ADM_NO=/^(Preavviso|Promemoria|PM:|Scadenza delle|Termine per il deposito della motivazione)/;
+var $=function(s){return document.querySelector(s)};
+var app=$("#app");
+var S={view:"agenda",id:null,q:"",cq:"",cid:null,eid:null,confirmDel:false};
+var uid=function(){return Math.random().toString(36).slice(2,9)};
+var iso=function(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+var off=function(n){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return iso(d)};
+var today=function(){return off(0)};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var eur=function(n){return Number(n||0).toLocaleString("it-IT",{style:"currency",currency:"EUR",maximumFractionDigits:0})};
+var days=function(a){return Math.round((new Date(a+"T12:00:00")-new Date(today()+"T12:00:00"))/864e5)};
+var fmt=function(a){return new Date(a+"T12:00:00").toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"})};
+
+function seed(){return [
+{id:uid(),code:"P-2026-014",client:"M.R.",rg:"RG NR 3321/25",authority:"Tribunale di Milano, sez. IV",judge:"Dott.ssa B.",phase:"Dibattimento",charge:"Art. 640 c.p.",
+ deadlines:[{id:uid(),date:off(2),time:"09:30",title:"Udienza: escussione testi PM",type:"udienza",done:false},{id:uid(),date:off(20),time:"",title:"Deposito lista testi difesa",type:"termine",done:false}],
+ notes:[{d:off(-6),t:"Il cliente conferma di non aver firmato il contratto. Chiedere i log bancari."}],
+ fee:{total:4500,pay:[{d:off(-40),a:1500}]}},
+{id:uid(),code:"P-2026-021",client:"G.T.",rg:"RG GIP 801/26",authority:"Procura di Monza",judge:"GIP Dott. L.",phase:"Indagini preliminari",charge:"Art. 582 c.p.",
+ deadlines:[{id:uid(),date:off(-1),time:"",title:"Termine memoria art. 415-bis",type:"termine",done:false},{id:uid(),date:off(6),time:"11:00",title:"Interrogatorio",type:"udienza",done:false}],
+ notes:[],fee:{total:2800,pay:[{d:off(-15),a:800}]}},
+{id:uid(),code:"P-2025-097",client:"A.F.",rg:"RG App. 1190/26",authority:"Corte d’Appello di Milano",judge:"",phase:"Appello",charge:"Art. 624-bis c.p.",
+ deadlines:[{id:uid(),date:off(34),time:"10:00",title:"Udienza di appello",type:"udienza",done:false}],
+ notes:[{d:off(-12),t:"Motivi depositati. Valutare concordato sui motivi."}],fee:{total:3500,pay:[{d:off(-90),a:1200},{d:off(-30),a:1200}]}}
+]}
+
+var DB=load();var CL=loadC();var MAG=loadM();SY=loadSY();DB.forEach(function(p){if(p.judge&&!p.fj&&!isInd(p)){p.fj={};p.fj[p.phase]=p.judge}if(p.authority&&!p.authf&&!isInd(p)){p.authf={};p.authf[p.phase]=p.authority;p.authority=""}if(p.fx)Object.keys(p.fx).forEach(function(ph){if(p.fx[ph]&&p.fx[ph].ruolo){p.rgf=p.rgf||{};if(!p.rgf[ph])p.rgf[ph]=p.fx[ph].ruolo}})});DB.forEach(function(p){p.deadlines.slice().forEach(function(d){mkAdm(p,d)})});save(1);
+var PERS=null;try{navigator.storage.persist().then(function(r){PERS=r;render()}).catch(function(){})}catch(e){}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var p=JSON.parse(r);if(Array.isArray(p))return p}}catch(e){}return seed()}
+function save(q){try{localStorage.setItem(KEY,JSON.stringify(DB));localStorage.setItem(CKEY,JSON.stringify(CL));localStorage.setItem(MKEY,JSON.stringify(MAG));if(!q)localStorage.setItem(DKEY,String(+(localStorage.getItem(DKEY)||0)+1))}catch(e){}if(!q)pushSoon()}
+function loadC(){var c=[];try{var r=localStorage.getItem(CKEY);if(r){var p=JSON.parse(r);if(Array.isArray(p))c=p}}catch(e){}
+ DB.forEach(function(p){if(p.phase==="Dibattimento")p.phase="Primo grado – monocratico";p.misure=p.misure||[];if(!p.cid||!c.some(function(x){return x.id===p.cid})){var m=c.filter(function(x){return x.name===p.client})[0];if(!m){m={id:uid(),name:p.client,cf:"",phone:"",email:"",notes:""};c.push(m)}p.cid=m.id}});return c}
+var get=function(id){return DB.filter(function(p){return p.id===id})[0]};
+var gc=function(id){return CL.filter(function(c){return c.id===id})[0]};
+var cname=function(p){var c=gc(p.cid);return c?c.name:p.client};
+
+function whenBox(d){var n=days(d),c=n<=1?"bad":n<=3?"warn":"";var l=n<0?"scaduto":n===0?"oggi":n===1?"domani":"tra "+n+" gg";
+ var dt=new Date(d+"T12:00:00");return '<div class="when '+c+'"><b>'+dt.getDate()+'</b>'+dt.toLocaleDateString("it-IT",{month:"short"})+'<br>'+l+'</div>'}
+
+function agenda(){
+ var all=[];DB.forEach(function(p){p.deadlines.forEach(function(d){if(!ed(p,d))all.push({p:p,d:d})})});
+ all.sort(function(a,b){return (a.d.date+a.d.time).localeCompare(b.d.date+b.d.time)});
+ var g=[["Scadute",function(n){return n<0},"bad"],["Oggi e domani",function(n){return n>=0&&n<=1}],["Entro 7 giorni",function(n){return n>=2&&n<=7}],["Più avanti",function(n){return n>7}]];
+ var h='<h1>Scadenze</h1>'+remoteCard()+udBox()+bkNotice();
+ if(!all.length)h+='<div class="empty">Nessuna scadenza aperta.<br>Aggiungile dalla scheda di una pratica.</div>';
+ g.forEach(function(x){var it=all.filter(function(r){return x[1](days(r.d.date))});if(!it.length)return;
+  h+='<div class="grp '+(x[2]||"")+'">'+x[0]+'</div>';
+  it.forEach(function(r){h+='<div class="item" data-open="'+r.p.id+'">'+whenBox(r.d.date)+'<div class="grow"><div class="t"><span class="chip '+r.d.type+'">'+r.d.type+'</span> '+esc(r.d.title)+'</div><div class="sub">'+esc(cname(r.p))+' · '+esc(authD(r.p,r.d))+(r.d.time?' · ore '+esc(r.d.time):'')+'</div></div><button class="chk" data-done="'+r.p.id+':'+r.d.id+'" aria-label="Segna come fatta">&nbsp;</button></div>'});
+ });
+ return h+prefCard()+backupCard()+'<p class="fine">I dati restano su questo dispositivo. Usa sigle o codici al posto dei nomi completi.</p>';
+}
+
+function list(){
+ var q=S.q.toLowerCase();
+ var it=DB.filter(function(p){return matchAll(hay(p),S.q)}).sort(function(a,b){return String(cname(a)).localeCompare(String(cname(b)),"it",{sensitivity:"base"})||String(a.rg||"").localeCompare(String(b.rg||""),"it",{numeric:true})}),last="";
+ var h='<h1>Pratiche</h1><button class="btn block" data-newp="new" style="margin-bottom:12px">Nuova pratica</button><input class="search" id="q" type="search" placeholder="Cerca per cliente, RGNR, PM, autorità…" value="'+esc(S.q)+'">';
+ if(!it.length)h+='<div class="empty">Nessuna pratica trovata.</div>';
+ it.forEach(function(p){var ini=String(cname(p)||"?").trim().charAt(0).toUpperCase()||"?";if(ini!==last){last=ini;h+='<div class="grp">'+esc(ini)+'</div>'}var nx=p.deadlines.filter(function(d){return !ed(p,d)}).sort(function(a,b){return a.date.localeCompare(b.date)})[0];
+  h+='<div class="item" data-open="'+p.id+'"><div class="grow"><div class="t">'+esc(cname(p))+'</div><div class="sub">'+esc(rgLbl(p))+' '+esc(p.rg||"—")+' · '+esc(p.charge)+' · '+esc(p.phase)+(p.closed?' · <b>'+esc(p.closed)+'</b>':'')+'</div><div class="sub">'+(nx?'Prossima: '+fmt(nx.date)+' — '+esc(nx.title):'Nessuna scadenza aperta')+'</div>'+udzLine(p)+miniSteps(p)+'</div></div>'});
+ return h;
+}
+
+function detail(){
+ var p=get(S.id);if(!p){S.view="list";return list()}
+ var h='<button class="btn ghost back" data-go="list">‹ Pratiche</button><h1>'+esc(cname(p))+'</h1>'+stepper(p);
+ h+=S.editP===p.id?pform(p):'<div class="card"><dl class="kv" style="margin:0"><dt>Cliente</dt><dd><button class="btn ghost" data-copen="'+p.cid+'" style="padding:0">'+esc(cname(p))+'</button></dd><dt>Qualità</dt><dd>'+esc(qualOf(p))+'</dd><dt>'+rgLbl(p)+'</dt><dd>'+esc(p.rg||"—")+'</dd><dt>Autorità</dt><dd>'+esc(authOf(p)||"—")+'</dd>'+'<dt>PM</dt><dd>'+esc(pmOf(p)||"—")+'</dd>'+'<dt>'+judgeLbl(p.phase)+'</dt><dd>'+esc((isInd(p)?p.gip||p.judge:jOf(p))||"—")+'</dd>'+'<dt>'+rgPh(p)+'</dt><dd>'+esc(rgOf(p)||"—")+'</dd>'+''+(aHist(p)?'<dt>Uffici</dt><dd>'+aHist(p)+'</dd>':'')+(rgHist(p)?'<dt>Numeri RG</dt><dd>'+rgHist(p)+'</dd>':'')+(jHist(p)?'<dt>Magistrati</dt><dd>'+jHist(p)+'</dd>':'')+'<dt>Fase</dt><dd><select data-phase="'+p.id+'" style="margin:0">'+phaseOpts(p.phase)+'</select></dd><dt>Imputazione</dt><dd>'+esc(p.charge||"—")+'</dd>'+(p.nosf?'<dt>Sosp. feriale</dt><dd>Non applicata</dd>':'')+'</dl><button class="btn ghost" data-pedit="'+p.id+'" style="padding:10px 0 0">Modifica dati</button></div>';
+ h+=udienzeBlock(p);h+=jForm(p);h+=partiBlock(p);h+=phaseBlock(p);h+=dibBlock(p);h+=fxBlock(p);h+=conclHtml(p);h+=pcBlock(p);h+=danniBlock(p);h+=archDpc(p);h+=appHtml(p);h+=casHtml(p);
+ h+='<h2>Termini e adempimenti</h2>';
+ var ds=p.deadlines.filter(function(d){return d.type!=="udienza"}).sort(function(a,b){return (ed(p,a)-ed(p,b))||a.date.localeCompare(b.date)});
+ if(!ds.length)h+='<div class="sub" style="margin-bottom:8px">Nessuna scadenza inserita.</div>';
+ ds.forEach(function(d){if(S.editD===d.id){h+=dform(p,d);return}h+='<div class="card row '+(ed(p,d)?'done':'')+'"><button class="chk" data-done="'+p.id+':'+d.id+'" aria-label="Cambia stato">'+(ed(p,d)?'✓':'&nbsp;')+'</button><div class="grow"><div class="t">'+esc(d.title)+'</div><div class="sub"><span class="chip '+d.type+'">'+d.type+'</span>'+fmt(d.date)+(d.time?' · ore '+esc(d.time):'')+'</div></div><button class="btn ghost" data-dedit="'+p.id+':'+d.id+'" aria-label="Modifica">✎</button><button class="btn ghost" data-deld="'+p.id+':'+d.id+'" aria-label="Elimina">✕</button></div>'});
+ h+='<form class="card" data-f="dl"><label>Nuova scadenza</label><input name="title" list="sug" placeholder="Scegli o scrivi (es. Termine per impugnare)" required><datalist id="sug">'+sugg(p.phase)+'</datalist><div class="row"><div class="grow"><input name="date" type="date" required></div><div class="grow"><input name="time" type="time"></div></div><select name="type"><option value="termine">Termine</option><option value="adempimento">Adempimento</option></select><button class="btn block">Aggiungi scadenza</button></form>';
+ h+='<p style="text-align:center;margin-top:20px">'+(S.confirmDel?'<span class="sub">Eliminare la pratica e tutti i suoi dati?</span><br><button class="btn danger" data-del="'+p.id+'">Sì, elimina</button> <button class="btn ghost" data-cancel="1">Annulla</button>':'<button class="btn danger" data-ask="1">Elimina pratica</button>')+'</p>';
+ return h;
+}
+
+function form(){
+ var f=function(n,l,ph){return '<label>'+l+'</label><input name="'+n+'" placeholder="'+(ph||"")+'"'+(n==="client"?" required":"")+'>'};
+ return '<h1>Nuova pratica</h1><form class="card" data-f="new">'+clientSelect()+qualSel(S.cid?(gc(S.cid)||{}).ruolo:"")+f("rg","N. RGNR (registro notizie di reato)","Es. 231/26")+msel("pm","Pubblico ministero","","PM",["PM"])+inpL("authority","Ufficio giudiziario (scrivi la città o scegli)","","dl-uf-pr")+msel("judge","Giudice (GIP o altro)","","GIP",JUDGE_ROLES)+
+ '<label>Fase</label><select name="phase" data-phsel="1">'+phaseOpts("")+'</select>'+f("charge","Imputazione","Art. … c.p.")+'<button class="btn block">Crea pratica</button></form>';
+}
+
+var dib=["Prima udienza dibattimentale","Ammissione delle prove","Escussione testi","Esame dell’imputato","Discussione e sentenza","Termine per impugnare la sentenza"];
+var PHASES=["Indagini preliminari","Richiesta di archiviazione","Decreto penale di condanna","Udienza preliminare","Udienza predibattimentale","Primo grado – monocratico","Primo grado – collegiale","Appello","Cassazione"];
+var SUG={"Richiesta di archiviazione":["Termine opposizione alla richiesta di archiviazione","Udienza camerale art. 409","Ulteriori indagini"],"Decreto penale di condanna":["Termine opposizione a decreto penale (15 gg)","Udienza dopo l’opposizione","Richiesta di giudizio abbreviato o patteggiamento"],"Indagini preliminari":["Interrogatorio di garanzia","Udienza di convalida","Incidente probatorio","Conferimento incarico CTU","Termine memoria art. 415-bis","Opposizione all’archiviazione","Opposizione a decreto penale di condanna","Udienza camerale art. 409"],
+"Udienza preliminare":["Udienza preliminare","Rinvio udienza preliminare","Giudizio abbreviato","Applicazione della pena (patteggiamento)"],
+"Udienza predibattimentale":["Udienza predibattimentale","Questioni preliminari","Richiesta di riti alternativi"],
+"Primo grado – monocratico":dib,"Primo grado – collegiale":dib,
+"Appello":["Udienza di appello","Rinnovazione dell’istruttoria","Discussione e decisione","Termine per ricorrere in Cassazione"],
+"Cassazione":["Udienza camerale","Udienza pubblica","Termine memorie"]};
+var MIS=[["personale","Custodia cautelare in carcere"],["personale","Arresti domiciliari"],["personale","Obbligo di presentazione alla PG"],["personale","Divieto di dimora"],["personale","Divieto di avvicinamento"],["reale","Sequestro preventivo"],["reale","Sequestro probatorio"],["reale","Sequestro conservativo"]];
+function phaseOpts(cur){var l=PHASES.slice();if(cur&&l.indexOf(cur)<0)l.push(cur);return l.map(function(x){return '<option'+(x===cur?' selected':'')+'>'+esc(x)+'</option>'}).join("")}
+function sugg(ph){return (SUG[ph]||[]).map(function(x){return '<option value="'+esc(x)+'">'}).join("")}
+function addDays(d,n){var x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return iso(x)}
+function syncDl(p,id,date,title,type,time){
+ if(!date){p.deadlines=p.deadlines.filter(function(d){return d.id!==id&&d.par!==id});return}
+ var ex=p.deadlines.filter(function(d){return d.id===id})[0];
+ if(ex){ex.date=date;ex.title=title;if(time!=null)ex.time=time}else p.deadlines.push({id:id,date:date,time:time||"",title:title,type:type,done:false,ph:p.phase});mkAdm(p,p.deadlines.filter(function(d){return d.id===id})[0])}
+function isInd(p){return p.phase==="Indagini preliminari"||p.phase==="Richiesta di archiviazione"||p.phase==="Decreto penale di condanna"}
+function rgLbl(p){return "RGNR"}
+function judgeLbl(ph){return {"Indagini preliminari":"GIP","Richiesta di archiviazione":"GIP","Decreto penale di condanna":"GIP","Udienza preliminare":"GUP","Primo grado – monocratico":"Giudice monocratico","Primo grado – collegiale":"Presidente","Appello":"Presidente","Cassazione":"Presidente"}[ph]||"Giudice"}
+var DIBF=[["dec","Decreto che dispone il giudizio o citazione (data)","d"]];
+var FX={"Udienza preliminare":[["rito","Rito","s",["Ordinario","Abbreviato","Abbreviato condizionato","Patteggiamento"]],["rinvio","Richiesta di rinvio a giudizio (data)","d"]],
+"Udienza predibattimentale":[["cit","Decreto di citazione diretta (data)","d"],["riti","Riti alternativi richiesti","t"]],
+"Primo grado – monocratico":DIBF,"Primo grado – collegiale":DIBF,
+"Appello":[["imp","Sentenza impugnata (data)","d"],["dep","Deposito delle motivazioni (data)","d"]],
+"Cassazione":[["imp","Sentenza impugnata (data)","d"]]};
+function fxBlock(p){
+ var sp=FX[p.phase];if(!sp)return "";var v=(p.fx||{})[p.phase]||{};
+ if(p.phase===PHASES[7]&&p.sn&&!v.imp)v=Object.assign({},v,{imp:p.sn.dl,dep:v.dep||p.sn.dm});
+ if(p.phase===PHASES[8]&&p.ad&&!v.imp)v=Object.assign({},v,{imp:p.ad.dsa});
+ var h='<h2>Dati della fase</h2><form class="card" data-f="fx">';
+ sp.forEach(function(f){h+='<label>'+f[1]+'</label>';
+  if(f[2]==="s")h+='<select name="'+f[0]+'"><option value="">—</option>'+f[3].map(function(o){return '<option'+(v[f[0]]===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select>';
+  else h+='<input name="'+f[0]+'" type="'+(f[2]==="d"?"date":"text")+'" value="'+esc(v[f[0]]||"")+'">'});
+ return h+'<button class="btn block">Salva dati della fase</button></form>'}
+function phaseBlock(p){
+ if(p.phase!=="Indagini preliminari")return "";
+ var h="",c=p.ctu||{};
+ h+=pmgipForm(p);
+ h+=sbBlock(p);
+ h+='<h2>Consulenza tecnica (CTU)</h2><form class="card" data-f="ctu"><label>Consulente nominato</label><input name="nome" value="'+esc(c.nome||"")+'" placeholder="Nominativo"><div class="row"><div class="grow"><label>Giuramento</label><input name="giur" type="date" value="'+esc(c.giur||"")+'"></div><div class="grow"><label>Deposito relazione</label><input name="dep" type="date" value="'+esc(c.dep||"")+'"></div></div><button class="btn block">Salva CTU</button><div class="sub" style="margin-top:8px">Le due date entrano in automatico tra le scadenze.</div></form>';
+ if(isPO(p))return h;var a=p.arr||{};
+ h+='<h2>Arresto o fermo</h2><form class="card" data-f="arr"><label>Tipo</label><select name="tipo">'+["Arresto in flagranza","Fermo"].map(function(x){return '<option'+(a.tipo===x?' selected':'')+'>'+x+'</option>'}).join("")+'</select><div class="row"><div class="grow">'+inp("date","Data",a.date,"date")+'</div><div class="grow">'+inp("time","Ora esatta",a.time,"time")+'</div></div><div class="row"><div class="grow">'+inp("ud","Udienza di convalida: data",a.ud,"date")+'</div><div class="grow">'+inp("ut","Ora",a.ut,"time")+'</div></div><button class="btn block">Salva e crea i promemoria</button><div class="sub" style="margin-top:8px">Promemoria a ore dall’arresto: 24 h messa a disposizione del PM, 48 h richiesta di convalida al GIP, 96 h limite massimo per l’ordinanza. Indica sempre l’ora esatta e verifica la decorrenza nel caso concreto.</div></form>';
+ h+='<h2>Misure cautelari</h2>';
+ (p.misure||[]).forEach(function(m){var r=m.r||{};if(S.editM===m.id){h+=mform(p,m);return}
+  h+='<div class="card"><div class="row"><div class="grow"><div class="t" style="font-weight:600">'+esc(m.tipo)+'</div><div class="sub"><span class="chip">'+m.cat+'</span>'+fmt(m.date)+'</div></div><button class="btn ghost" data-medit="'+p.id+':'+m.id+'" aria-label="Modifica">✎</button><button class="btn ghost" data-delm="'+p.id+':'+m.id+'" aria-label="Elimina">✕</button></div>'+gform(p,m)+'<form data-f="mr" style="margin-top:10px"><input type="hidden" name="mid" value="'+m.id+'">'+inp("rrg","N. RG riesame",r.rg)+'<label>Riesame: data del ricorso</label><input name="rd" type="date" value="'+esc(r.rd||"")+'"><label>Udienza al Tribunale del riesame</label><input name="ru" type="date" value="'+esc(r.ru||"")+'"><label>Esito</label><select name="re"><option value="">In attesa o non proposto</option>'+["Accolto","Rigettato","Annullato","Inammissibile"].map(function(x){return '<option'+(r.re===x?' selected':'')+'>'+x+'</option>'}).join("")+'</select><button class="btn block">Salva riesame</button></form></div>'});
+ h+='<form class="card" data-f="ms"><label>Nuova misura</label><select name="tipo">'+MIS.map(function(m){return '<option value="'+m[0]+'|'+m[1]+'">'+m[1]+' ('+m[0]+')</option>'}).join("")+'</select><label>Data di esecuzione o notifica</label><input name="date" type="date" required><button class="btn block">Aggiungi misura</button><div class="sub" style="margin-top:8px">Crea il termine di 10 giorni per il riesame (artt. 309 e 324 c.p.p.): decorre dall’esecuzione o notificazione; per il difensore, nelle misure personali, dalla notifica dell’avviso di deposito dell’ordinanza. Verifica sempre la decorrenza.</div></form>';
+ return h}
+var BK="pratichePenali.lastBackup",DL=null;
+try{claude.use("downloads").then(function(d){DL=d}).catch(function(){})}catch(e){}
+function dirty(){try{return +(localStorage.getItem(DKEY)||0)}catch(e){return 0}}
+function lastBk(){try{return localStorage.getItem(BK)}catch(e){return null}}
+function bkNotice(){if(syncOn()&&!SY.err)return "";var lb=lastBk(),dn=dirty();if(lb&&days(lb)>=-14&&dn<30)return "";
+ return '<div class="card" style="background:var(--warn-bg);color:var(--warn)"><b>Salva una copia dei tuoi dati.</b> '+(lb?'Ultima copia: '+fmt(lb)+'.':'Non l’hai ancora fatto.')+(dn?' Modifiche dopo l’ultima copia: '+dn+'.':'')+'<button class="btn block" data-bk="share" style="margin-top:10px">Salva ora nelle Note</button>'+(syncOn()?'<div class="sub" style="margin-top:6px">Il salvataggio online non riesce: riprovo da solo appena c’è connessione.</div>':'<button class="btn ghost block" data-go="sync" style="margin-top:6px">Attiva il salvataggio automatico online</button>')+'</div>'}
+function backupCard(){var lb=lastBk();
+ var h='<h2>Salva i tuoi dati</h2><div class="card"><div style="margin-bottom:10px"><b>I tuoi dati si salvano da soli su questo iPhone.</b> Aprendo l’icona trovi sempre l’ultima versione. La copia serve solo come scorta, se perdi il telefono o cancelli l’app.</div>'+syBox()+'<div class="sub" style="margin-bottom:12px">'+(lb?'Ultima copia salvata: '+fmt(lb)+'.':'Non hai ancora salvato una copia.')+'</div>'
+ +'<button class="btn block" data-bk="share" style="padding:16px;font-size:18px">1. Salva una copia nelle Note</button>'
+ +'<div class="sub" style="margin:6px 0 16px">Si apre una finestra: tocca <b>Note</b> e poi <b>Salva</b>. Fatto.</div>'
+ +'<button class="btn block" data-bk="paste2" style="padding:16px;font-size:18px;background:var(--card);color:var(--accent);border:2px solid var(--accent)">2. Ripristina dalle Note</button>'
+ +'<div class="sub" style="margin-top:6px">Apri la nota, tocca <b>Seleziona tutto</b> e poi <b>Copia</b>. Torna qui e tocca questo pulsante.</div>';
+ h+=pendCard();
+ if(S.msg)h+='<div style="margin-top:12px;font-weight:600">'+esc(S.msg)+'</div>';
+ h+='<details style="margin-top:16px"><summary class="sub">Altre opzioni (file e testo)</summary><div style="margin-top:8px"><button class="btn block" data-bk="exp">Esporta come file</button><label class="btn ghost" style="display:block;text-align:center;margin-top:8px;cursor:pointer">Ripristina da file<input id="imp" type="file" accept=".json,application/json" hidden></label><button class="btn ghost block" data-bk="cpy" style="margin-top:4px">Copia la copia come testo</button><textarea id="paste" placeholder="Per ripristinare a mano, incolla qui il testo" style="margin-top:8px"></textarea><button class="btn ghost block" data-bk="pst">Ripristina dal testo incollato</button></div></details>';
+ return h+'</div>'}
+function b64(s){return btoa(unescape(encodeURIComponent(s)))}
+function unb64(s){return decodeURIComponent(escape(atob(s)))}
+function mark(){try{localStorage.setItem(BK,today());localStorage.setItem(DKEY,"0")}catch(e){}}
+function backupText(){return "BACKUP-PRATICHE-"+today()+"\n"+b64(backupData())}
+function shareB(){var txt=backupText();
+ var fb=function(){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){mark();S.msg="Copia fatta negli appunti. Apri Note, crea una nuova nota e tocca Incolla.";render()}).catch(function(){S.msg="Non riesco a salvare. Apri “Altre opzioni”.";render()});else{S.msg="Non riesco a salvare. Apri “Altre opzioni”.";render()}};
+ if(navigator.share)navigator.share({title:"Backup pratiche "+today(),text:txt}).then(function(){mark();S.msg="Fatto! La copia è stata salvata. Se hai scelto Note, cerca BACKUP-PRATICHE.";render()}).catch(function(e){if(e&&e.name==="AbortError"){S.msg="Non salvato: hai chiuso la finestra.";render()}else fb()});else fb()}
+function pasteRestore(){if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(x){parseBackup(x)}).catch(function(){S.msg="Non riesco a leggere gli appunti. Apri “Altre opzioni” e incolla il testo nella casella.";render()});else{S.msg="Apri “Altre opzioni” e incolla il testo nella casella.";render()}}
+function pendCard(){return S.pend?'<div class="card" style="margin-top:12px;background:var(--warn-bg)"><div style="margin-bottom:8px">Trovata una copia con '+S.pend.clients.length+' clienti e '+S.pend.practices.length+' pratiche. Sostituisce i dati che hai ora.</div><button class="btn block" data-bk="ok">Sì, ripristina</button><button class="btn ghost block" data-bk="no">Annulla</button></div>':""}
+function bufb64(b){var s="",u=new Uint8Array(b);for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
+function b64buf(x){var s=atob(x),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+var KEYC={};
+function getKey(pass,saltB){var id=saltB+"|"+pass;if(KEYC[id])return Promise.resolve(KEYC[id]);return crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]).then(function(k){return crypto.subtle.deriveKey({name:"PBKDF2",salt:b64buf(saltB),iterations:200000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}).then(function(k){KEYC[id]=k;return k})}
+function encB(text,pass,saltB,at){return getKey(pass,saltB).then(function(k){var iv=crypto.getRandomValues(new Uint8Array(12));return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},k,new TextEncoder().encode(text)).then(function(ct){return JSON.stringify({v:1,at:at,salt:saltB,iv:bufb64(iv),data:bufb64(ct)})})})}
+function decB(w,pass){var o=JSON.parse(w);return getKey(pass,o.salt).then(function(k){return crypto.subtle.decrypt({name:"AES-GCM",iv:b64buf(o.iv)},k,b64buf(o.data))}).then(function(pt){return new TextDecoder().decode(pt)})}
+function gh(m,path,body,token){var h={"Authorization":"Bearer "+(token||SY.token),"Accept":"application/vnd.github+json"};if(body)h["Content-Type"]="application/json";return fetch("https://api.github.com"+path,{method:m,headers:h,body:body?JSON.stringify(body):undefined}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})}
+function errT(e){var m=String(e&&e.message||e);if(/401/.test(m))return "codice non valido o scaduto";if(/403/.test(m))return "permesso mancante (serve “gist”)";if(/404/.test(m))return "copia online non trovata";if(/Failed to fetch|Load failed|NetworkError/i.test(m))return "nessuna connessione";return m}
+function loadSY(){try{return JSON.parse(localStorage.getItem(SYKEY))||{}}catch(e){return {}}}
+function saveSY(){try{localStorage.setItem(SYKEY,JSON.stringify(SY))}catch(e){}}
+function syncOn(){return !!(SY.token&&SY.pass&&SY.gist&&SY.salt)}
+function pushSoon(){if(!syncOn())return;clearTimeout(pushT);pushT=setTimeout(pushNow,4000)}
+function pushNow(){if(!syncOn())return Promise.resolve();if(pushing){again=true;return Promise.resolve()}pushing=true;again=false;var at=new Date().toISOString();
+ return encB(backupData(),SY.pass,SY.salt,at).then(function(w){return gh("PATCH","/gists/"+SY.gist,{files:{"pratiche.enc.json":{content:w}}})}).then(function(){SY.last=at;SY.err="";saveSY();mark()}).catch(function(e){SY.err=errT(e);saveSY()}).then(function(){pushing=false;if(again)pushNow()})}
+function pullCheck(){if(!syncOn()||pulling||pushing||S.remote)return;pulling=true;
+ gh("GET","/gists/"+SY.gist).then(function(g){var f=g.files&&g.files["pratiche.enc.json"];if(!f)throw new Error("404");return f.truncated?fetch(f.raw_url).then(function(r){return r.text()}):f.content}).then(function(w){var at=JSON.parse(w).at||"";pulling=false;if(at&&SY.last&&at>SY.last)return decB(w,SY.pass).then(function(txt){S.remote={w:w,at:at,o:JSON.parse(txt)};render()})}).catch(function(){pulling=false})}
+function remoteCard(){if(!S.remote)return "";var o=S.remote.o;return '<div class="card" style="background:var(--warn-bg);color:var(--warn)"><b>Online c’è una versione più recente</b> ('+new Date(S.remote.at).toLocaleString("it-IT")+', '+o.clients.length+' clienti, '+o.practices.length+' pratiche). Vuoi usarla?<button class="btn block" data-sy="usa" style="margin-top:8px">Usa la versione online</button><button class="btn ghost block" data-sy="tengo">Tengo questa</button></div>'}
+function syBox(){if(syncOn())return '<div class="card" style="background:var(--bg);margin-bottom:12px"><b>Salvataggio automatico online: attivo</b>'+(SY.err?'<div class="sub" style="color:var(--bad)">Ultimo tentativo non riuscito ('+esc(SY.err)+'): riprovo da solo.</div>':(SY.last?'<div class="sub">Ultimo invio: '+new Date(SY.last).toLocaleString("it-IT")+'</div>':''))+'<button class="btn ghost" data-go="sync" style="padding:6px 0 0">Gestisci</button></div>';
+ return '<button class="btn block" data-go="sync" style="padding:16px;font-size:18px;margin-bottom:6px">Attiva il salvataggio automatico online</button><div class="sub" style="margin-bottom:16px">Consigliato: i dati si copiano online da soli, cifrati, e si recuperano con un tocco.</div>'}
+function syncView(){var h='<button class="btn ghost back" data-go="agenda">‹ Indietro</button><h1>Salvataggio automatico</h1>'+pendCard();
+ if(syncOn()){h+='<div class="card"><b>Attivo.</b> Ogni modifica viene inviata online da sola, già cifrata.'+(SY.last?'<div class="sub">Ultimo invio: '+new Date(SY.last).toLocaleString("it-IT")+'</div>':'')+(SY.err?'<div class="sub" style="color:var(--bad)">Ultimo errore: '+esc(SY.err)+'. Riprovo da solo.</div>':'')+'<button class="btn block" data-sy="now" style="margin-top:10px">Invia adesso</button><button class="btn danger" data-sy="off">Disattiva</button></div>'}
+ else{h+='<div class="card"><b>Si fa una volta sola (3 minuti)</b><ol style="padding-left:20px;margin:8px 0"><li>Tocca il pulsante qui sotto: si apre GitHub (accedi se serve).</li><li>Scorri in fondo e tocca <b>Generate token</b>. Il permesso “gist” è già spuntato.</li><li>Copia il codice che compare (inizia con <b>ghp_</b>).</li><li>Torna qui, incollalo e scegli una password.</li></ol><a class="btn block" href="https://github.com/settings/tokens/new?scopes=gist&description=Pratiche" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Apri GitHub e crea il codice</a></div>'
+  +'<div class="card"><label>Codice di GitHub</label><input id="sytk" type="password" autocomplete="off" value="'+esc(S.sytk||"")+'"><label>Password per cifrare i dati (almeno 6 caratteri)</label><input id="sypw" type="text" autocomplete="off" value="'+esc(S.sypw||"")+'"><div class="sub" style="margin-bottom:10px">Scrivila in un posto sicuro: se la perdi, la copia online non si può più leggere.</div><button class="btn block" data-sy="new">Attiva il salvataggio automatico</button><button class="btn ghost block" data-sy="restore" style="margin-top:8px">Ho già un archivio: recupera i dati</button></div>'}
+ if(S.msg)h+='<div style="margin-top:12px;font-weight:600">'+esc(S.msg)+'</div>';
+ return h}
+function syAct(a){var tk=$("#sytk"),pw=$("#sypw");if(tk)S.sytk=tk.value.trim();if(pw)S.sypw=pw.value;
+ if(a==="off"){SY={};saveSY();S.msg="Salvataggio automatico disattivato. La copia online resta nel tuo GitHub.";render();return}
+ if(a==="now"){S.msg="Invio in corso…";render();pushNow().then(function(){S.msg=SY.err?"Non riesco a inviare: "+SY.err:"Dati inviati online.";render()});return}
+ if(a==="usa"&&S.remote){DB=S.remote.o.practices;CL=S.remote.o.clients;if(Array.isArray(S.remote.o.magistrati))MAG=S.remote.o.magistrati;SY.last=S.remote.at;saveSY();save(1);S.remote=null;render();return}
+ if(a==="tengo"&&S.remote){SY.last=S.remote.at;saveSY();S.remote=null;pushSoon();render();return}
+ var token=S.sytk,pass=S.sypw;if(!token||token.length<20){S.msg="Incolla il codice preso da GitHub.";render();return}if(!pass||pass.length<6){S.msg="Scegli una password di almeno 6 caratteri.";render();return}
+ if(a==="new"){S.msg="Attivo…";render();var salt=bufb64(crypto.getRandomValues(new Uint8Array(16))),at=new Date().toISOString();
+  encB(backupData(),pass,salt,at).then(function(w){return gh("POST","/gists",{description:"pratiche-penali-backup",public:false,files:{"pratiche.enc.json":{content:w}}},token)}).then(function(g){SY={token:token,pass:pass,salt:salt,gist:g.id,last:at,err:""};saveSY();mark();S.sytk=S.sypw="";S.msg="Attivato! Da ora i dati si salvano online da soli.";render()}).catch(function(e){S.msg="Non riesco ad attivare: "+errT(e)+".";render()});return}
+ if(a==="restore"){S.msg="Cerco la tua copia…";render();
+  gh("GET","/gists?per_page=100",null,token).then(function(l){var g=l.filter(function(x){return x.description==="pratiche-penali-backup"&&x.files&&x.files["pratiche.enc.json"]})[0];if(!g)throw new Error("copia online non trovata");return gh("GET","/gists/"+g.id,null,token)}).then(function(g){var f=g.files["pratiche.enc.json"];return (f.truncated?fetch(f.raw_url).then(function(r){return r.text()}):Promise.resolve(f.content)).then(function(w){return decB(w,pass).then(function(txt){var o=JSON.parse(txt),wr=JSON.parse(w);S.pend={practices:o.practices,clients:o.clients,mag:Array.isArray(o.magistrati)?o.magistrati:null};S.pendSY={token:token,pass:pass,salt:wr.salt,gist:g.id,last:wr.at,err:""};S.msg="";render()})})}).catch(function(e){S.msg=/OperationError/.test(String(e&&e.name))?"Password errata.":"Non riesco a recuperare: "+errT(e)+".";render()})}}
+function backupData(){return JSON.stringify({v:1,at:new Date().toISOString(),practices:DB,clients:CL,magistrati:MAG})}
+function copyB(){var ok=function(){try{localStorage.setItem(BK,today());localStorage.setItem(DKEY,"0")}catch(e){}S.msg="Backup copiato. Incollalo in Note o in un messaggio a te stesso e conservalo.";render()};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(backupText()).then(ok).catch(function(){S.msg="Copia non riuscita: usa Esporta backup.";render()});else{S.msg="Copia non disponibile: usa Esporta backup.";render()}}
+function parseBackup(txt){try{txt=String(txt||"");var js=null,m=txt.replace(/\s+/g,"").match(/BACKUP-PRATICHE-\d{4}-\d{2}-\d{2}([A-Za-z0-9+\/=]+)/);
+ if(m)js=unb64(m[1]);else{var a=txt.indexOf("{"),b=txt.lastIndexOf("}");if(a>=0&&b>a)js=txt.slice(a,b+1)}
+ var o=JSON.parse(js);if(!o||!Array.isArray(o.practices)||!Array.isArray(o.clients)||!o.practices.every(function(p){return p&&p.id&&Array.isArray(p.deadlines)}))throw 0;
+ S.pend={practices:o.practices,clients:o.clients,mag:Array.isArray(o.magistrati)?o.magistrati:null};S.msg=""}catch(e){S.pend=null;S.msg="Non trovo una copia valida negli appunti. Apri la nota, tocca Seleziona tutto, poi Copia, e riprova."}render()}
+function exportB(){
+ if(!DL){var data=backupData(),name="backup-pratiche-"+today()+".json";
+  var ok=function(m){try{localStorage.setItem(BK,today());localStorage.setItem(DKEY,"0")}catch(e){}S.msg=m;render()};
+  var dl=function(){try{var blob=new Blob([data],{type:"application/json"});var an=document.createElement("a");an.href=URL.createObjectURL(blob);an.download=name;document.body.appendChild(an);an.click();an.remove();ok("File "+name+" scaricato: lo trovi in Files, cartella Download. Se non lo vedi, usa “Copia backup come testo”.")}catch(e){S.msg="Salvataggio non riuscito: usa “Copia backup come testo”.";render()}};
+  try{var file=new File([data],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:"Backup pratiche"}).then(function(){ok("Backup condiviso. Se hai scelto Salva su File, trovi "+name+" nella cartella che hai scelto.")}).catch(function(e){if(e&&e.name==="AbortError"){S.msg="Backup non salvato (annullato).";render()}else dl()});return}}catch(e){}
+  dl();return}
+ DL.save({filename:"backup-pratiche-"+today()+".json",data:JSON.stringify({v:1,at:new Date().toISOString(),practices:DB,clients:CL,magistrati:MAG})}).then(function(){try{localStorage.setItem(BK,today());localStorage.setItem(DKEY,"0")}catch(e){}S.msg="Backup salvato.";render()}).catch(function(e){S.msg=e&&e.code==="declined"?"Salvataggio annullato.":"Salvataggio non riuscito.";render()})}
+function readB(f){var r=new FileReader();
+ r.onload=function(){try{var o=JSON.parse(r.result);if(!o||!Array.isArray(o.practices)||!Array.isArray(o.clients)||!o.practices.every(function(p){return p&&p.id&&Array.isArray(p.deadlines)}))throw 0;S.pend={practices:o.practices,clients:o.clients,mag:Array.isArray(o.magistrati)?o.magistrati:null};S.msg=""}catch(e){S.pend=null;S.msg="Il file non è un backup valido."}render()};
+ r.onerror=function(){S.msg="Impossibile leggere il file.";render()};r.readAsText(f)}
+function inp(n,l,v,ty,req){return '<label>'+l+'</label><input name="'+n+'" type="'+(ty||"text")+'" value="'+esc(v||"")+'"'+(req?" required":"")+'>'}
+var CANC='<button type="button" class="btn ghost block" data-xcancel="1">Fine</button>';
+function pform(p){var ind=isInd(p);
+ return '<form class="card" data-f="pe">'+EN+'<label>Cliente</label><select name="cid">'+CL.map(function(c){return '<option value="'+c.id+'"'+(c.id===p.cid?' selected':'')+'>'+esc(c.name)+'</option>'}).join("")+'</select>'+qualSel(p.qual||(gc(p.cid)||{}).ruolo)+inp("rg","N. RGNR della Procura (resta il riferimento fino in Cassazione)",p.rg)+msel("pm","Pubblico ministero",pmOf(p),"PM",["PM"])+phaseRgInp(p)+inpL("authority",isInd(p)?"Procura della Repubblica (scrivi la città o scegli)":"Autorità (scrivi la città o scegli)",authOf(p),ufId(p.phase))+(ind?'':msel("judge",judgeLbl(p.phase),jOf(p),judgeRole(p.phase),JUDGE_ROLES))+inp("charge","Imputazione",p.charge)+sel("sf","Sospensione feriale dei termini (1-31 agosto)",["Applica","Non applicare (detenuto, custodia cautelare o rinuncia)"],p.nosf?"Non applicare (detenuto, custodia cautelare o rinuncia)":"Applica")+statoSel(p)+histInputs(p)+'<button class="btn block">Salva modifiche</button>'+CANC+'</form>'}
+function dform(p,d){return '<form class="card" data-f="de">'+EN+'<input type="hidden" name="did" value="'+d.id+'">'+inp("title","Titolo",d.title,"text",1)+'<div class="row"><div class="grow">'+inp("date","Data",d.date,"date",1)+'</div><div class="grow">'+inp("time","Ora",d.time,"time")+'</div></div>'+phSel(d.ph)+'<label>Tipo</label><select name="type"><option value="termine"'+(d.type==="termine"?' selected':'')+'>Termine</option><option value="udienza"'+(d.type==="udienza"?' selected':'')+'>Udienza</option><option value="adempimento"'+(d.type==="adempimento"?' selected':'')+'>Adempimento</option></select><button class="btn block">Salva</button>'+CANC+'</form>'}
+function mform(p,m){return '<form class="card" data-f="me">'+EN+'<input type="hidden" name="mid" value="'+m.id+'"><label>Misura</label><select name="tipo">'+MIS.map(function(x){var v=x[0]+"|"+x[1];return '<option value="'+v+'"'+(v===m.cat+"|"+m.tipo?' selected':'')+'>'+x[1]+' ('+x[0]+')</option>'}).join("")+'</select>'+inp("date","Data di esecuzione o notifica",m.date,"date",1)+'<button class="btn block">Salva</button>'+CANC+'</form>'}
+function gform(p,m){var g=m.g||{};
+ return '<div class="sub" style="margin-top:12px;font-weight:600">Udienza davanti al GIP (convalida o applicazione)</div><form data-f="mg" style="margin-top:6px"><input type="hidden" name="mid" value="'+m.id+'"><div class="row"><div class="grow">'+inp("gd","Data",g.gd,"date")+'</div><div class="grow">'+inp("gt","Ora",g.gt,"time")+'</div></div>'+msel("gg","GIP procedente",g.gg||p.gip,"GIP",JUDGE_ROLES)+'<label>Esito</label><select name="ge"><option value="">In attesa</option>'+["Convalidata","Applicata","Non convalidata","Rigettata"].map(function(x){return '<option'+(g.ge===x?' selected':'')+'>'+x+'</option>'}).join("")+'</select><div class="sub">RG GIP: '+esc(p.rggip||"non indicato")+'</div><button class="btn block" style="margin-top:8px">Salva udienza GIP</button></form><div class="sub" style="margin-top:14px;font-weight:600">Riesame</div>'}
+function addDaysF(d,n){var x=new Date(d+"T12:00:00");if(x.getMonth()===7)x=new Date(x.getFullYear(),8,1,12);var k=0;while(k<n){x.setDate(x.getDate()+1);if(x.getMonth()===7)x=new Date(x.getFullYear(),8,1,12);k++}return iso(x)}
+function addDaysS(p,d,n){return p.nosf?addDays(d,n):addDaysF(d,n)}
+function addMag(m,n,r){n=String(n||"").trim();if(!n)return;if(m.some(function(x){return x.name.toLowerCase()===n.toLowerCase()&&x.role===r}))return;m.push({id:uid(),name:n,role:r})}
+function loadM(){var m=[];try{var r=localStorage.getItem(MKEY);if(r){var a=JSON.parse(r);if(Array.isArray(a))m=a}}catch(e){}
+ DB.forEach(function(p){addMag(m,p.pm,"PM");addMag(m,p.gip,"GIP");addMag(m,p.judge,judgeRole(p.phase));Object.keys(p.fj||{}).forEach(function(k){addMag(m,p.fj[k],judgeRole(k))});Object.keys(p.pmf||{}).forEach(function(k){addMag(m,p.pmf[k],"PM")});addMag(m,p.authority,"Ufficio");Object.keys(p.authf||{}).forEach(function(k){addMag(m,p.authf[k],"Ufficio")})});return m}
+function learnMag(v,ph){addMag(MAG,v.pm,"PM");addMag(MAG,v.gip,"GIP");addMag(MAG,v.gg,"GIP");addMag(MAG,v.judge,judgeRole(v.phase||ph));addMag(MAG,v.authority,"Ufficio")}
+var TRIBS=["Agrigento", "Alessandria", "Ancona", "Aosta", "Arezzo", "Ascoli Piceno", "Asti", "Avellino", "Bari", "Barcellona Pozzo di Gotto", "Belluno", "Benevento", "Bergamo", "Biella", "Bologna", "Bolzano", "Brescia", "Brindisi", "Busto Arsizio", "Cagliari", "Caltagirone", "Caltanissetta", "Campobasso", "Cassino", "Castrovillari", "Catania", "Catanzaro", "Chieti", "Civitavecchia", "Como", "Cosenza", "Cremona", "Crotone", "Cuneo", "Enna", "Fermo", "Ferrara", "Firenze", "Foggia", "Forlì", "Frosinone", "Gela", "Genova", "Gorizia", "Grosseto", "Imperia", "Isernia", "Ivrea", "L’Aquila", "La Spezia", "Lagonegro", "Lamezia Terme", "Lanusei", "Larino", "Latina", "Lecce", "Lecco", "Livorno", "Locri", "Lodi", "Lucca", "Macerata", "Mantova", "Marsala", "Massa", "Matera", "Messina", "Milano", "Modena", "Monza", "Napoli", "Napoli Nord", "Nocera Inferiore", "Nola", "Novara", "Nuoro", "Oristano", "Padova", "Palermo", "Palmi", "Paola", "Parma", "Patti", "Pavia", "Perugia", "Pesaro", "Pescara", "Piacenza", "Pisa", "Pistoia", "Pordenone", "Potenza", "Prato", "Ragusa", "Ravenna", "Reggio Calabria", "Reggio Emilia", "Rieti", "Rimini", "Roma", "Rovereto", "Rovigo", "Salerno", "Santa Maria Capua Vetere", "Sassari", "Savona", "Sciacca", "Siena", "Siracusa", "Sondrio", "Spoleto", "Taranto", "Tempio Pausania", "Teramo", "Terni", "Termini Imerese", "Tivoli", "Torino", "Torre Annunziata", "Trani", "Trapani", "Trento", "Treviso", "Trieste", "Udine", "Urbino", "Vallo della Lucania", "Varese", "Velletri", "Venezia", "Verbania", "Vercelli", "Verona", "Vibo Valentia", "Vicenza", "Viterbo"];
+var CA26=["Ancona", "Bari", "Bologna", "Brescia", "Cagliari", "Caltanissetta", "Campobasso", "Catania", "Catanzaro", "Firenze", "Genova", "L’Aquila", "Lecce", "Messina", "Milano", "Napoli", "Palermo", "Perugia", "Potenza", "Reggio Calabria", "Roma", "Salerno", "Torino", "Trento", "Trieste", "Venezia"];
+var SEZD=[["Cagliari","Sassari"],["Lecce","Taranto"],["Trento","Bolzano"]];
+var UFFC=null;
+function nrm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function cmp(s){return nrm(s).replace(/[^a-z0-9]/g,"")}
+function matchAll(h,q){var toks=nrm(q).split(/\s+/).filter(Boolean);if(!toks.length)return true;var a=nrm(h),b=cmp(h);return toks.every(function(x){var c=cmp(x);return a.indexOf(x)>-1||(c&&b.indexOf(c)>-1)})}
+function hay(p){var c=gc(p.cid)||{};return [p.rg,p.rggip,cname(p),c.cf,c.phone,c.email,p.authority,Object.keys(p.authf||{}).map(function(k){return p.authf[k]}).join(" "),p.pm,p.gip,p.judge,Object.keys(p.fj||{}).map(function(k){return p.fj[k]}).join(" "),Object.keys(p.pmf||{}).map(function(k){return p.pmf[k]}).join(" "),Object.keys(p.rgf||{}).map(function(k){return p.rgf[k]}).join(" "),p.charge,p.phase,p.closed,qualOf(p)].concat((p.testi||[]).map(function(x){return x.nome})).concat((p.prove||[]).map(function(x){return x.ogg})).concat((p.parti||[]).map(function(x){return (x.nome||"")+" "+(x.dif||"")})).concat((p.misure||[]).map(function(m){return ((m.g||{}).gg||"")+" "+((m.r||{}).rg||"")})).join(" ")}
+function cerca(){var q=S.gq||"";
+ var h='<h1>Cerca</h1>'+perBlock()+'<h2 style="margin-top:22px">Cerca per nome o numero</h2><input class="search" id="q" type="search" placeholder="Cliente, RGNR, PM, GIP, autorità, testimone…" value="'+esc(q)+'">';
+ if(!nrm(q).trim())return h+'<div class="empty">Scrivi per cercare in clienti, pratiche e scadenze.<br>Prova con un numero RGNR (es. 231/26), un cognome, un PM o un testimone.</div>';
+ var cl=CL.filter(function(c){return matchAll([c.name,c.ruolo,c.cf,c.phone,c.email].join(" "),q)}).slice(0,15);
+ var pr=DB.filter(function(p){return matchAll(hay(p),q)}).slice(0,25);
+ var sc=[];DB.forEach(function(p){p.deadlines.forEach(function(d){if(!ed(p,d)&&matchAll(d.title+" "+cname(p)+" "+p.rg,q))sc.push({p:p,d:d})})});
+ sc.sort(function(a,b){return a.d.date.localeCompare(b.d.date)});sc=sc.slice(0,25);
+ if(cl.length){h+='<div class="grp">Clienti</div>';cl.forEach(function(c){var n=DB.filter(function(p){return p.cid===c.id}).length;h+='<div class="item" data-copen="'+c.id+'"><div class="grow"><div class="t">'+esc(c.name)+'</div><div class="sub">'+esc(c.ruolo||"Indagato/imputato")+' · '+n+(n===1?' pratica':' pratiche')+'</div></div></div>'})}
+ if(pr.length){h+='<div class="grp">Pratiche</div>';pr.forEach(function(p){h+='<div class="item" data-open="'+p.id+'"><div class="grow"><div class="t">'+esc(cname(p))+'</div><div class="sub">'+esc(rgLbl(p))+' '+esc(p.rg||"—")+' · '+esc(authOf(p)||"")+(p.closed?' · <b>'+esc(p.closed)+'</b>':'')+'</div><div class="sub">'+esc(p.phase)+(p.pm?' · PM '+esc(p.pm):'')+'</div></div></div>'})}
+ if(sc.length){h+='<div class="grp">Scadenze</div>';sc.forEach(function(r){h+='<div class="item" data-open="'+r.p.id+'">'+whenBox(r.d.date)+'<div class="grow"><div class="t"><span class="chip '+r.d.type+'">'+r.d.type+'</span> '+esc(r.d.title)+'</div><div class="sub">'+esc(cname(r.p))+' · '+esc(rgLbl(r.p))+' '+esc(r.p.rg||"—")+(r.d.time?' · ore '+esc(r.d.time):'')+'</div></div></div>'})}
+ if(!cl.length&&!pr.length&&!sc.length)h+='<div class="empty">Nessun risultato.</div>';
+ return h}
+var NONCAP=["Barcellona Pozzo di Gotto","Busto Arsizio","Caltagirone","Cassino","Castrovillari","Civitavecchia","Gela","Ivrea","Lagonegro","Lamezia Terme","Lanusei","Larino","Locri","Marsala","Napoli Nord","Nocera Inferiore","Nola","Palmi","Paola","Patti","Rovereto","Santa Maria Capua Vetere","Sciacca","Spoleto","Tempio Pausania","Termini Imerese","Tivoli","Torre Annunziata","Urbino","Vallo della Lucania","Velletri"];
+function ufBuild(){var SIC=["Agrigento","Barcellona Pozzo di Gotto","Caltagirone","Caltanissetta","Catania","Enna","Gela","Marsala","Messina","Palermo","Patti","Ragusa","Sciacca","Siracusa","Termini Imerese","Trapani"],SICTM=["Caltanissetta","Catania","Messina","Palermo"];
+ var ord=function(a,first){return first.filter(function(c){return a.indexOf(c)>-1}).concat(a.filter(function(c){return first.indexOf(c)<0}).sort(function(x,y){return x.localeCompare(y)}))};
+ var tm=CA26.concat(SEZD.map(function(s){return s[1]})),tr=ord(TRIBS,SIC),tms=ord(tm,SICTM),ca=ord(CA26,SICTM);
+ var pr=tr.map(function(c){return "Procura della Repubblica di "+c}).concat(tms.map(function(c){return "Procura della Repubblica presso il Tribunale per i minorenni di "+c}));
+ var tb=tr.map(function(c){return "Tribunale di "+c}).concat(tms.map(function(c){return "Tribunale per i minorenni di "+c}));
+ var cc=ca.map(function(c){return "Corte d’appello di "+c}).concat(SEZD.map(function(s){return "Corte d’appello di "+s[0]+" – sezione distaccata di "+s[1]}));
+ var cs=["Corte di Cassazione"];
+ var al=[].concat(pr,tb,cc,cs,["Procura generale presso la Corte di Cassazione"],ca.map(function(c){return "Procura generale di "+c}),SEZD.map(function(s){return "Procura generale di "+s[0]+" – sezione distaccata di "+s[1]}),tms.map(function(c){return "Tribunale di sorveglianza di "+c}),tr.filter(function(c){return NONCAP.indexOf(c)<0}).map(function(c){return "Tribunale del riesame di "+c}));
+ UFFC={pr:pr,tb:tb,cc:cc,cs:cs,al:al}}
+function ufId(ph){return {"Indagini preliminari":"dl-uf-pr","Richiesta di archiviazione":"dl-uf-pr","Decreto penale di condanna":"dl-uf-pr","Udienza preliminare":"dl-uf-tr","Udienza predibattimentale":"dl-uf-tr","Primo grado – monocratico":"dl-uf-tr","Primo grado – collegiale":"dl-uf-tr","Appello":"dl-uf-ca","Cassazione":"dl-uf-cs"}[ph]||"dl-uf"}
+function ufList(){if(!UFFC)ufBuild();var cust=MAG.filter(function(x){return x.role==="Ufficio"}).map(function(x){return x.name});
+ var mk=function(id,base,test){var seen={};return '<datalist id="'+id+'">'+base.concat(cust.filter(test)).filter(function(x){if(seen[x])return false;seen[x]=1;return true}).map(function(x){return '<option value="'+esc(x)+'">'}).join("")+'</datalist>'};
+ return mk("dl-uf-pr",UFFC.pr,function(n){return /^Procura/.test(n)})+mk("dl-uf-tr",UFFC.tb,function(n){return /^Tribunale/.test(n)})+mk("dl-uf-ca",UFFC.cc,function(n){return /^Corte d/.test(n)})+mk("dl-uf-cs",UFFC.cs,function(n){return /Cassazione/.test(n)})+mk("dl-uf",UFFC.al,function(){return true})}
+function magLists(){var o=function(r){return MAG.filter(function(x){return x.role===r}).sort(function(a,b){return a.name.localeCompare(b.name)}).map(function(x){return '<option value="'+esc(x.name)+'">'}).join("")};return '<datalist id="dl-pm">'+o("PM")+'</datalist><datalist id="dl-gd">'+o("Giudice")+'</datalist>'+ufList()}
+function inpL(n,l,v,li){return '<label>'+l+'</label><input name="'+n+'" list="'+li+'" value="'+esc(v||"")+'" autocomplete="off">'}
+var JUDGE_ROLES=["GIP","GUP","Monocratico","Presidente","Giudice"];
+var MAGR=[["PM","Pubblico ministero"],["GIP","GIP"],["GUP","GUP"],["Monocratico","Giudice monocratico"],["Presidente","Presidente del collegio"],["Ufficio","Ufficio giudiziario (città)"]];
+function judgeRole(ph){return {"Indagini preliminari":"GIP","Richiesta di archiviazione":"GIP","Decreto penale di condanna":"GIP","Udienza preliminare":"GUP","Udienza predibattimentale":"Monocratico","Primo grado – monocratico":"Monocratico","Primo grado – collegiale":"Presidente","Appello":"Presidente","Cassazione":"Presidente"}[ph]||"Giudice"}
+function msel(n,l,v,own,all){var cur=String(v||"");
+ var nm=function(f){var seen={};return MAG.filter(function(x){return f(x.role)}).map(function(x){return x.name}).filter(function(x){if(seen[x])return false;seen[x]=1;return true}).sort(function(a,b){return a.localeCompare(b)})};
+ var A=nm(function(r){return r===own}),B=nm(function(r){return all.indexOf(r)>-1&&r!==own}).filter(function(x){return A.indexOf(x)<0});
+ var o=function(x){return '<option'+(x===cur?' selected':'')+'>'+esc(x)+'</option>'};
+ return '<label>'+l+'</label><select name="'+n+'" data-newsel="1"><option value="">—</option>'+(cur&&A.concat(B).indexOf(cur)<0?o(cur):'')+(A.length?'<optgroup label="'+esc(own==="Ufficio"?"Uffici":own)+'">'+A.map(o).join("")+'</optgroup>':'')+(B.length?'<optgroup label="Altri magistrati">'+B.map(o).join("")+'</optgroup>':'')+'<option value="__new__">+ Nuovo…</option></select><input name="'+n+'_new" placeholder="Scrivi il nuovo nominativo" style="display:none">'}
+function mag(){var h='<h1>Rubrica</h1><form class="card" data-f="mag"><label>Nuovo nominativo</label><input name="name" placeholder="Dott. / Dott.ssa Cognome" required><select name="role">'+MAGR.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join("")+'</select><button class="btn block">Aggiungi</button></form>';
+ MAGR.concat([["Giudice","Altri giudici"]]).forEach(function(g){var it=MAG.filter(function(x){return x.role===g[0]}).sort(function(a,b){return a.name.localeCompare(b.name)});if(!it.length&&g[0]==="Giudice")return;h+='<div class="grp">'+g[1]+'</div>';if(!it.length)h+='<div class="sub">Nessuno inserito.</div>';
+  it.forEach(function(x){h+='<div class="card row"><div class="grow"><input data-rn="'+x.id+'" value="'+esc(x.name)+'" style="margin:0"></div>'+roleSel(x)+'<button class="btn ghost" data-delmag="'+x.id+'" aria-label="Elimina">✕</button></div>'})});
+ return h+'<p class="fine">I nominativi che scrivi nelle pratiche si aggiungono da soli e vengono suggeriti la volta dopo. Gli uffici giudiziari di tutta Italia (tribunali, procure, corti d’appello, tribunali per i minorenni e di sorveglianza, Cassazione) sono già nel campo Autorità: scrivi il nome della città e scegli dall’elenco.</p>'}
+function qualSel(cur){return '<label>Qualità del cliente</label><select name="qual">'+["Indagato/imputato","Persona offesa"].map(function(x){return '<option'+(cur===x?' selected':'')+'>'+x+'</option>'}).join("")+'</select>'}
+function isPO(p){return (p.qual||(gc(p.cid)||{}).ruolo)==="Persona offesa"}
+var DNF=[["risarc","Richiesta di risarcimento (importo)","t"],["dan","Danno e voci richieste","t"],["prov","Provvisionale richiesta (importo)","t"],["rc","Responsabile civile (nome)","t"],["rcd","Citazione del responsabile civile (data)","d"],["rcu","Udienza per il responsabile civile (data comunicata)","d"],["rcut","Ora","m"],["liq","Danno liquidato (importo)","t"]];
+function danniBlock(p){if(!isPO(p))return "";var v=p.dn||{};
+ var h='<h2>Danno e responsabile civile</h2><form class="card" data-f="dn">';
+ DNF.forEach(function(f){h+=inp(f[0],f[1],v[f[0]],f[2]==="d"?"date":f[2]==="m"?"time":"text")});
+ return h+'<button class="btn block">Salva</button><div class="sub" style="margin-top:8px">L’udienza per il responsabile civile entra tra le scadenze.</div></form>'}
+function qualOf(p){var q=p.qual||(gc(p.cid)||{}).ruolo||"Indagato/imputato";return q==="Persona offesa"&&p.pcDate?"Parte civile (dal "+fmt(p.pcDate)+")":q}
+function pcBlock(p){var q=p.qual||(gc(p.cid)||{}).ruolo;if(q!=="Persona offesa"||PHASES.indexOf(p.phase)<3)return "";
+ return '<h2>Parte civile</h2><form class="card" data-f="pcs">'+inp("pc","Costituzione di parte civile (data)",p.pcDate,"date")+'<button class="btn block">Salva</button><div class="sub" style="margin-top:8px">Con la data di costituzione il cliente passa da persona offesa a parte civile.</div></form>'}
+function tform(p,x){return '<form class="card" data-f="te">'+EN+'<input type="hidden" name="tid" value="'+x.id+'">'+inp("nome","Testimone",x.nome,"text",1)+'<label>Lista</label><select name="per">'+["Lista difesa","Lista PM","Lista parte civile"].map(function(o){return '<option'+(x.per===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select>'+CANC+'</form>'}
+function rform(p,x){return '<form class="card" data-f="re">'+EN+'<input type="hidden" name="rid" value="'+x.id+'">'+inp("ogg","Oggetto",x.ogg,"text",1)+inp("dp","Data del provvedimento",x.dp,"date")+'<label>Tipo</label><select name="tipo">'+PTIPI.map(function(o){return '<option'+(x.tipo===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select><label>Richiesta da</label><select name="da">'+["Richiesta dalla difesa","Richiesta dal PM","Richiesta dalla parte civile"].map(function(o){return '<option'+(x.da===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select>'+CANC+'</form>'}
+var AUTO=["pa","jf","pm","ctu","arr","mg","mr","sbx","dib","sn","ap","ad","cs","cd","cc","pcs","dn","fx","pe","de","me","te","re"];
+function autoOK(f){var k=f.dataset&&f.dataset.f;if(!k)return false;if(AUTO.indexOf(k)>-1)return true;if(k==="ud")return !!(f.elements&&f.elements.uid&&f.elements.uid.value);if(k==="ncl")return !!S.eid;return false}
+function flashSaved(){var e=$("#toast");if(!e)return;e.classList.add("on");clearTimeout(flashT);flashT=setTimeout(function(){e.classList.remove("on")},1100)}
+function autoSave(f){if(f.checkValidity&&!f.checkValidity())return;var bad=false;[].forEach.call(f.elements||[],function(e){if(e.value==="__new__"){var n=f.elements[e.name+"_new"];if(!n||!n.value.trim())bad=true}});if(bad)return;
+ SILENT=true;try{f.dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))}catch(e){}SILENT=false;S.pr=true;flashSaved()}
+function udienze(p){return p.deadlines.filter(function(d){return d.type==="udienza"}).sort(function(a,b){return (a.date+(a.time||"")).localeCompare(b.date+(b.time||""))})}
+function udzLine(p){var u=udienze(p);if(!u.length)return "";var nx=u.filter(function(d){return !d.done&&d.date>=today()})[0];return '<div class="sub">'+u.length+(u.length===1?' udienza':' udienze')+(nx?' · prossima '+fmt(nx.date)+(nx.time?' ore '+esc(nx.time):''):' · nessuna in programma')+'</div>'}
+function udienzeBlock(p){var u=udienze(p),nx=u.filter(function(d){return !d.done&&d.date>=today()})[0];
+ var h='<h2>Udienze ('+u.length+')</h2>';
+ if(!u.length)h+='<div class="sub" style="margin-bottom:8px">Nessuna udienza inserita. Aggiungile qui sotto: puoi inserirne quante vuoi, in ogni fase.</div>';
+ u.forEach(function(d){if(S.editD===d.id){h+=dform(p,d);return}var past=d.done||d.date<today();
+  h+='<div class="card row"'+(past?' style="opacity:.7"':'')+(d===nx?' style="border-color:var(--accent)"':'')+'><div class="grow"><div class="t">'+(d===nx?'▶ ':'')+esc(d.title)+'</div><div class="sub">'+fmt(d.date)+(d.time?' · ore '+esc(d.time):'')+(d.ph&&PHASES.indexOf(d.ph)>-1?' · '+esc(SHORT[PHASES.indexOf(d.ph)]):'')+(past?' · svolta':(d===nx?' · prossima':''))+'</div></div><button class="btn ghost" data-dedit="'+p.id+':'+d.id+'" aria-label="Modifica">✎</button><button class="btn ghost" data-deld="'+p.id+':'+d.id+'" aria-label="Elimina">✕</button></div>';if(!past){var rk=p.id+':'+d.id;h+='<div style="text-align:right;margin:-4px 0 8px"><button class="btn ghost" data-rv="'+rk+'" style="padding:4px 2px">'+(S.rv===rk?'Chiudi':'Rinvia ›')+'</button></div>';if(S.rv===rk)h+=rvForm(p,d)}});
+ h+='<form class="card" data-f="un"><label>Nuova udienza</label><input name="title" list="sug" placeholder="Scegli o scrivi (es. Udienza di rinvio)" required><datalist id="sug">'+sugg(p.phase)+'</datalist><div class="row"><div class="grow"><input name="date" type="date" required></div><div class="grow"><input name="time" type="time"></div></div><button class="btn block">Aggiungi udienza</button></form>';
+ return h+udzHtml(p)}
+function rvForm(p,d){return '<form class="card" data-f="rv" style="margin:0 0 8px"><input type="hidden" name="pid" value="'+p.id+'"><input type="hidden" name="did" value="'+d.id+'"><b>Rinvio: '+esc(d.title)+'</b><label>Rinviata al</label><input name="next" type="date" required><label>Ora</label><input name="ntm" type="time"><label>Motivo del rinvio</label><select name="mot"><option value="">—</option>'+TMOT.map(function(o){return '<option>'+o+'</option>'}).join("")+'</select><label>Adempimento successivo (se vuoto: “Preparare l’udienza”)</label><input name="adm" placeholder="Es. Depositare memoria, citare i testi"><label>Da fare entro (se vuoto: '+lead()+(lead()===1?' giorno':' giorni')+' prima dell’udienza)</label><input name="admd" type="date"><button class="btn block">Conferma rinvio</button><button type="button" class="btn ghost block" data-rvc="1">Annulla</button></form>'}
+function udBox(){var r=[];DB.forEach(function(p){p.deadlines.forEach(function(d){if(d.type==="udienza"&&!d.done){var n=days(d.date);if(n>=0&&n<=7)r.push({p:p,d:d})}})});
+ r.sort(function(a,b){return (a.d.date+(a.d.time||"")).localeCompare(b.d.date+(b.d.time||""))});
+ var h='<div class="card" style="border:2px solid var(--accent)"><b>Udienze dei prossimi 7 giorni ('+r.length+')</b>';
+ if(!r.length)return h+'<div class="sub">Nessuna udienza in programma.</div></div>';
+ r.forEach(function(x){var key=x.p.id+':'+x.d.id;
+  h+='<div class="item" data-open="'+x.p.id+'" style="margin:8px 0 0'+(days(x.d.date)<=1?';border-color:var(--bad)':'')+'">'+whenBox(x.d.date)+'<div class="grow"><div class="t">'+esc(x.d.title)+'</div><div class="sub">'+esc(cname(x.p))+' · '+esc(rgLbl(x.p))+' '+esc(x.p.rg||"—")+(x.d.time?' · ore '+esc(x.d.time):'')+'</div><div class="sub">'+esc(authD(x.p,x.d))+'</div></div></div>';
+  h+='<div style="text-align:right"><button class="btn ghost" data-rv="'+key+'" style="padding:4px 2px">'+(S.rv===key?'Chiudi':'Rinvia ›')+'</button></div>';
+  if(S.rv===key)h+=rvForm(x.p,x.d)});
+ return h+'</div>'}
+function weekR(off){var d=new Date(today()+"T12:00:00"),dow=(d.getDay()+6)%7,mon=addDays(today(),-dow+off);return [mon,addDays(mon,6)]}
+function periodList(){var r=[];DB.forEach(function(p){p.deadlines.forEach(function(d){if(d.type==="udienza"&&d.date>=S.pf&&d.date<=S.pt)r.push({p:p,d:d})})});r.sort(function(a,b){return (a.d.date+(a.d.time||"")).localeCompare(b.d.date+(b.d.time||""))});return r}
+function periodAct(a){var t0=today();
+ if(!S.pf){var w0=weekR(0);S.pf=w0[0];S.pt=w0[1]}
+ if(a==="oggi"){S.pf=S.pt=t0}
+ else if(a==="sett"||a==="prox"){var w=weekR(a==="prox"?7:0);S.pf=w[0];S.pt=w[1]}
+ else if(a==="mese"){var x=new Date(t0+"T12:00:00");S.pf=iso(new Date(x.getFullYear(),x.getMonth(),1,12));S.pt=iso(new Date(x.getFullYear(),x.getMonth()+1,0,12))}
+ else if(a==="copia"){var r=periodList(),tx="Udienze dal "+fmt(S.pf)+" al "+fmt(S.pt)+" ("+r.length+")\n"+r.map(function(y){return fmt(y.d.date)+(y.d.time?" ore "+y.d.time:"")+" – "+cname(y.p)+" – "+rgLbl(y.p)+" "+(y.p.rg||"—")+" – "+authD(y.p,y.d)+" – "+y.d.title}).join("\n");
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tx).then(function(){S.cmsg="Elenco copiato: incollalo dove vuoi.";render()}).catch(function(){S.cmsg="Copia non riuscita.";render()});else{S.cmsg="Copia non disponibile.";render()}return}
+ S.cmsg="";render()}
+function perBlock(){if(!S.pf){var w=weekR(0);S.pf=w[0];S.pt=w[1]}
+ var r=periodList();
+ var h='<div class="card"><b>Udienze in un periodo</b><div class="row" style="margin:8px 0"><div class="grow"><label>Dal</label><input type="date" data-pf="1" value="'+esc(S.pf)+'" style="margin:0"></div><div class="grow"><label>Al</label><input type="date" data-pt="1" value="'+esc(S.pt)+'" style="margin:0"></div></div>'+[["oggi","Oggi"],["sett","Questa settimana"],["prox","Prossima settimana"],["mese","Questo mese"]].map(function(x){return '<button class="chipbtn" data-pr="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>';
+ if(S.pf>S.pt)return h+'<div class="sub">La data iniziale è dopo quella finale.</div>';
+ h+='<div class="sub" style="margin:10px 0 4px"><b>'+r.length+(r.length===1?' udienza':' udienze')+'</b> dal '+fmt(S.pf)+' al '+fmt(S.pt)+'</div>';
+ var last="";
+ r.forEach(function(x){if(x.d.date!==last){last=x.d.date;h+='<div class="grp'+(days(last)<=1&&days(last)>=0?' bad':'')+'">'+fmt(last)+(days(last)===0?' · oggi':days(last)===1?' · domani':'')+'</div>'}
+  h+='<div class="item" data-open="'+x.p.id+'"><div class="grow"><div class="t">'+(x.d.time?esc(x.d.time)+' · ':'')+esc(x.d.title)+(x.d.done||x.d.date<today()?' <span class="chip">svolta</span>':'')+'</div><div class="sub">'+esc(cname(x.p))+' · '+esc(rgLbl(x.p))+' '+esc(x.p.rg||"—")+'</div><div class="sub">'+esc(authD(x.p,x.d))+'</div></div></div>';if(!x.d.done&&x.d.date>=today()){var rk=x.p.id+':'+x.d.id;h+='<div style="text-align:right"><button class="btn ghost" data-rv="'+rk+'" style="padding:4px 2px">'+(S.rv===rk?'Chiudi':'Rinvia ›')+'</button></div>';if(S.rv===rk)h+=rvForm(x.p,x.d)}});
+ if(r.length)h+='<button class="btn ghost block" data-pr="copia">Copia l’elenco</button>';
+ if(S.cmsg)h+='<div style="font-weight:600;margin-top:6px">'+esc(S.cmsg)+'</div>';
+ return h}
+var EN='<div class="sub" style="color:var(--warn);font-weight:600;margin-bottom:8px">✎ Stai modificando dati già inseriti. Le modifiche si salvano subito; tocca Fine quando hai finito.</div>';
+function statoSel(p){var L=["In corso","Archiviata","Decreto penale esecutivo","Irrevocabile"];return '<label>Stato del procedimento</label><select name="stato">'+L.map(function(o){return '<option'+((p.closed||"In corso")===o?' selected':'')+'>'+o+'</option>'}).join("")+(p.closed&&L.indexOf(p.closed)<0?'<option selected>'+esc(p.closed)+'</option>':'')+'</select>'}
+function histInputs(p){var h=p.hist||{};var rows=PHASES.map(function(ph,i){return h[ph]?'<div class="row" style="margin-bottom:8px"><div class="grow sub">'+esc(SHORT[i])+'</div><div class="grow"><input type="date" name="hist_'+i+'" value="'+(h[ph]==="—"?"":esc(h[ph]))+'" style="margin:0"></div></div>':""}).join("");return rows?'<label>Date di ingresso nelle fasi</label>'+rows:""}
+function savedBefore(f){return [].some.call(f.elements||[],function(e){if(e.type==="hidden"||e.type==="button"||e.type==="submit")return false;if(e.tagName==="SELECT")return [].some.call(e.options||[],function(o,i){return o.defaultSelected&&i>0&&o.value!==""});return !!(e.defaultValue&&String(e.defaultValue).trim())})}
+function authAt(p,ph){return (ph==="Indagini preliminari"||ph==="Richiesta di archiviazione"||ph==="Decreto penale di condanna")?(p.authority||""):((p.authf&&p.authf[ph])||"")}
+function authOf(p){return authAt(p,p.phase)}
+function authD(p,d){return authAt(p,d.ph||p.phase)||authOf(p)}
+function setAuth(p,n){n=String(n||"");if(isInd(p))p.authority=n;else{p.authf=p.authf||{};p.authf[p.phase]=n}}
+function aHist(p){var o=[];if(p.authority)o.push(esc(p.authority)+' <span class="sub">(Indagini)</span>');PHASES.forEach(function(ph){if(p.authf&&p.authf[ph])o.push(esc(p.authf[ph])+sp(ph))});return o.join("<br>")}
+function jOf(p){return (p.fj&&p.fj[p.phase])||""}
+function setJ(p,n){p.fj=p.fj||{};p.fj[p.phase]=String(n||"");p.judge=String(n||"")}
+var RGL={"Udienza predibattimentale":"RG dibattimento","Primo grado – monocratico":"RG dibattimento","Primo grado – collegiale":"RG dibattimento","Appello":"RG appello","Cassazione":"RG Cassazione"};
+function rgPh(p){return isInd(p)?"RG GIP":p.phase==="Udienza preliminare"?"RG GIP/GUP":(RGL[p.phase]||"RG")}
+function rgOf(p){return (isInd(p)||p.phase==="Udienza preliminare")?(p.rggip||""):((p.rgf&&p.rgf[p.phase])||"")}
+function phaseRgInp(p){return inp((isInd(p)||p.phase==="Udienza preliminare")?"rggip":"rgf",rgPh(p),rgOf(p))}
+function pmOf(p){return isInd(p)?(p.pm||""):((p.pmf&&p.pmf[p.phase])||"")}
+function setPm(p,n){n=String(n||"");if(isInd(p))p.pm=n;else{p.pmf=p.pmf||{};p.pmf[p.phase]=n}}
+function sp(ph){return ' <span class="sub">('+esc(SHORT[PHASES.indexOf(ph)])+')</span>'}
+function rgHist(p){var o=[];if(p.rggip)o.push("RG GIP/GUP "+esc(p.rggip));PHASES.forEach(function(ph){if(p.rgf&&p.rgf[ph])o.push(esc(RGL[ph]||"RG")+" "+esc(p.rgf[ph])+sp(ph))});return o.join("<br>")}
+function jHist(p){var o=[];if(p.pm)o.push("PM "+esc(p.pm)+' <span class="sub">(Indagini)</span>');if(p.gip)o.push("GIP "+esc(p.gip)+' <span class="sub">(Indagini)</span>');PHASES.forEach(function(ph){var f=p.fj&&p.fj[ph],m=p.pmf&&p.pmf[ph];if(m)o.push("PM "+esc(m)+sp(ph));if(f)o.push(esc(judgeLbl(ph))+" "+esc(f)+sp(ph))});return o.join("<br>")}
+function jForm(p){if(isInd(p))return "";return '<h2>Ufficio, magistrati e numero RG della fase</h2><form class="card" data-f="jf">'+inpL("authority","Autorità (scrivi la città o scegli)",authOf(p),ufId(p.phase))+msel("pm","Pubblico ministero",pmOf(p),"PM",["PM"])+msel("judge",judgeLbl(p.phase),jOf(p),judgeRole(p.phase),JUDGE_ROLES)+phaseRgInp(p)+'<div class="sub" style="margin-top:6px">PM, giudice e numero RG si ricordano per ogni fase: se torni a una fase precedente li ritrovi. Il numero RGNR della Procura resta il riferimento in tutte le fasi.</div></form>'}
+var RUOLI=["Coimputato","Persona offesa","Parte civile","Responsabile civile","Civilmente obbligato"];
+function aform(p,x){return '<form class="card" data-f="pa">'+EN+'<input type="hidden" name="aid" value="'+x.id+'"><label>Ruolo</label><select name="ruolo">'+RUOLI.map(function(o){return '<option'+(x.ruolo===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select>'+inp("nome","Nome (o sigla)",x.nome,"text",1)+inp("dif","Avvocato difensore",x.dif)+inp("tel","Telefono",x.tel,"tel")+inp("pec","PEC o email",x.pec,"email")+inp("nt","Note",x.nt)+CANC+'</form>'}
+function partiBlock(p){var a=p.parti||[];var h='<h2>Parti e difensori ('+a.length+')</h2>';
+ if(!a.length)h+='<div class="sub" style="margin-bottom:8px">Nessuna parte inserita: coimputati, persona offesa, parte civile, responsabile civile e relativi avvocati.</div>';
+ a.forEach(function(x){if(S.editA===x.id){h+=aform(p,x);return}
+  h+='<div class="card row"><div class="grow"><div class="t">'+esc(x.nome)+' <span class="chip">'+esc(x.ruolo)+'</span></div>'+(x.dif?'<div class="sub">Difensore: '+esc(x.dif)+'</div>':'')+((x.tel||x.pec)?'<div class="sub">'+(x.tel?'<a href="tel:'+esc(String(x.tel).replace(/\s/g,""))+'">'+esc(x.tel)+'</a>':'')+(x.tel&&x.pec?' · ':'')+(x.pec?'<a href="mailto:'+esc(x.pec)+'">'+esc(x.pec)+'</a>':'')+'</div>':'')+(x.nt?'<div class="sub">'+esc(x.nt)+'</div>':'')+'</div><button class="btn ghost" data-aedit="'+p.id+':'+x.id+'" aria-label="Modifica">✎</button><button class="btn ghost" data-dela="'+p.id+':'+x.id+'" aria-label="Elimina">✕</button></div>'});
+ return h+'<form class="card" data-f="pn"><label>Nuova parte</label><select name="ruolo">'+RUOLI.map(function(o){return '<option>'+o+'</option>'}).join("")+'</select><input name="nome" placeholder="Nome (o sigla)" required><input name="dif" placeholder="Avvocato difensore"><div class="row"><div class="grow"><input name="tel" type="tel" placeholder="Telefono"></div><div class="grow"><input name="pec" type="email" placeholder="PEC o email"></div></div><button class="btn block">Aggiungi parte</button></form>'}
+function showUndo(){var b=$("#undobar");if(!b)return;b.classList.add("on");clearTimeout(undoT);undoT=setTimeout(function(){b.classList.remove("on")},8000)}
+function doUndo(){if(!UNDO)return;DB=JSON.parse(UNDO.db);CL=JSON.parse(UNDO.cl);MAG=JSON.parse(UNDO.mag);UNDO=null;save();var b=$("#undobar");if(b)b.classList.remove("on");render()}
+function phSel(cur){return '<label>Fase</label><select name="ph"><option value="">—</option>'+PHASES.map(function(o){return '<option'+(cur===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select>'}
+function roleSel(x){var o=MAGR.slice();if(!o.some(function(r){return r[0]===x.role}))o.push([x.role,x.role]);return '<select data-rr="'+x.id+'" aria-label="Ruolo" style="margin:0 0 0 8px;width:auto;max-width:44%">'+o.map(function(r){return '<option value="'+esc(r[0])+'"'+(r[0]===x.role?' selected':'')+'>'+esc(r[1])+'</option>'}).join("")+'</select>'}
+function lead(){try{return +(localStorage.getItem(LKEY)||3)}catch(e){return 3}}
+function admOk(d){return d.type==="termine"&&!d.par&&ADM_RE.test(d.title)&&!ADM_NO.test(d.title)}
+function mkAdm(p,d){if(!d)return;var id="adm_"+d.id,ex=p.deadlines.filter(function(x){return x.id===id})[0];
+ if(!admOk(d)){if(ex)p.deadlines=p.deadlines.filter(function(x){return x.id!==id});return}
+ var dt=addDays(d.date,-lead());if(dt<today()&&d.date>=today())dt=today();var tt="Preparare gli atti: "+d.title;
+ if(ex){ex.date=dt;ex.title=tt}else p.deadlines.push({id:id,par:d.id,date:dt,time:"",title:tt,type:"adempimento",done:false})}
+function ed(p,d){if(d.done)return true;if(d.par){var q=p.deadlines.filter(function(x){return x.id===d.par})[0];return !q||q.done}return false}
+function prefCard(){return '<h2>Calendario e preavvisi</h2><div class="card"><label>Preparazione degli atti: quanti giorni prima del termine</label><select data-lead="1" style="margin:0">'+["1","2","3","5","7"].map(function(x){return '<option value="'+x+'"'+(+x===lead()?' selected':'')+'>'+x+(x==="1"?' giorno':' giorni')+'</option>'}).join("")+'</select><div class="sub" style="margin:8px 0 12px">Per ogni termine di deposito l’agenda crea un adempimento "Preparare gli atti" a questa distanza dalla scadenza.</div><button class="btn block" data-bk="ics">Aggiungi al calendario dell’iPhone</button><div class="sub" style="margin-top:8px">Crea un file con udienze, termini e adempimenti aperti, con avvisi la mattina prima e il giorno stesso. Nel calendario compaiono il numero RGNR o RG e il titolo, non il nome del cliente.</div></div>'}
+function icsEsc(s){return String(s||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n")}
+function exportIcs(){
+ var L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Pratiche penali//IT","CALSCALE:GREGORIAN","METHOD:PUBLISH"],n=0,st=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+ function al(tr,ds){L.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(ds),"TRIGGER:"+tr,"END:VALARM")}
+ DB.forEach(function(p){p.deadlines.forEach(function(d){if(ed(p,d)||d.date<today())return;n++;
+  var lab=d.type==="udienza"?"Udienza":d.type==="adempimento"?"Adempimento":"Scadenza",ds=d.date.replace(/-/g,"");
+  L.push("BEGIN:VEVENT","UID:"+d.id+"@pratiche-penali","DTSTAMP:"+st,"SUMMARY:"+icsEsc(lab+" – "+rgLbl(p)+" "+(p.rg||"")+" – "+d.title));
+  if(authD(p,d))L.push("LOCATION:"+icsEsc(authD(p,d)));
+  if(d.time){var e=addHours(d.date,d.time,1);L.push("DTSTART:"+ds+"T"+d.time.replace(":","")+"00","DTEND:"+e[0].replace(/-/g,"")+"T"+e[1].replace(":","")+"00");al("-P1D",d.title);al("-PT1H",d.title)}
+  else{L.push("DTSTART;VALUE=DATE:"+ds,"DTEND;VALUE=DATE:"+addDays(d.date,1).replace(/-/g,""));if(d.type==="termine")al("-PT15H",d.title);al("PT9H",d.title)}
+  L.push("END:VEVENT")})});
+ L.push("END:VCALENDAR");
+ if(!n){S.msg="Nessuna scadenza aperta da esportare.";render();return}
+ try{var blob=new Blob([L.join("\r\n")],{type:"text/calendar"});var an=document.createElement("a");an.href=URL.createObjectURL(blob);an.download="scadenze-pratiche.ics";document.body.appendChild(an);an.click();an.remove();S.msg="File del calendario creato ("+n+" eventi): aprilo per aggiungerli."}catch(e){S.msg="Creazione del file non riuscita."}
+ render()}
+function conclHtml(p){var up=p.phase==="Udienza preliminare",pd=p.phase==="Udienza predibattimentale";if(!up&&!pd)return "";var c=p.cc||{};
+ var E0=up?"Decreto che dispone il giudizio (rinvio a giudizio)":"Prosecuzione con fissazione del dibattimento";
+ var es=[E0,"Sentenza di non luogo a procedere"].concat(up?["Sentenza in giudizio abbreviato","Applicazione della pena (patteggiamento)"]:[]).concat(["Altro"]);
+ var h='<h2>Conclusione dell’udienza</h2><form class="card" data-f="cc">'+inp("dd","Data della decisione",c.dd,"date")+'<label>Esito</label><select name="es" data-auto="1"><option value="">—</option>'+es.map(function(x){return '<option'+(c.es===x?' selected':'')+'>'+x+'</option>'}).join("")+'</select>';
+ if(c.es===E0)h+=inp("pu","Prima udienza dibattimentale (data indicata)",c.pu,"date")+inp("pt","Ora",c.pt,"time")+sel("comp","Giudice del dibattimento",["Monocratico","Collegiale"],c.comp);
+ else if(c.es&&c.es!=="Altro")h+=sel("tg","Termine per impugnare (giorni)",["15","30","45"],c.tg)+inp("dec","Decorrenza del termine",c.dec,"date")+inp("ip","Impugnazione proposta il",c.ip,"date");
+ h+='<button class="btn block">Salva conclusione</button><div class="sub" style="margin-top:8px">'+(c.es===E0?'La data della prima udienza dibattimentale passa in automatico al primo grado, dove si calcola il termine per la lista testi (7 giorni liberi).':'Scegli l’esito: compaiono i campi relativi.')+'</div></form>';
+ if(c.es===E0&&c.pu){var cl=c.comp==="Collegiale";h+='<button class="btn block" data-ph="'+p.id+':'+PHASES.indexOf(cl?"Primo grado – collegiale":"Primo grado – monocratico")+'" style="margin-bottom:8px">Passa a: Primo grado – '+(cl?"collegiale":"monocratico")+'</button>'}
+ return h}
+function addHours(d,tm,h){var x=new Date(d+"T"+tm+":00");x.setHours(x.getHours()+h);return [iso(x),String(x.getHours()).padStart(2,"0")+":"+String(x.getMinutes()).padStart(2,"0")]}
+var SHORT=["Indagini","Archiviazione","Decreto penale","Udienza prelim.","Predibatt.","I grado monocr.","I grado collegiale","Appello","Cassazione"];
+function setPhase(p,ph){if(!p||p.phase===ph)return;if(!p.hist){p.hist={};p.hist[p.phase]="—"}if(!p.hist[ph]||p.hist[ph]==="—")p.hist[ph]=today();p.phase=ph;save();render()}
+function stepper(p){var ci=PHASES.indexOf(p.phase),h=p.hist||{},known=Object.keys(h).length>0;
+ return '<div class="stepper">'+PHASES.map(function(ph,i){var c=i===ci?"cur":(i<ci&&(!known||h[ph]))?"done":"";
+  var dt=h[ph]&&h[ph]!=="—"?new Date(h[ph]+"T12:00:00").toLocaleDateString("it-IT",{day:"numeric",month:"short"}):"";
+  return '<button class="step '+c+'" data-ph="'+p.id+':'+i+'" aria-label="'+esc(ph)+'"><i>'+(c==="done"?"✓":i+1)+'</i><span>'+SHORT[i]+'</span><small>'+dt+'</small></button>'}).join("")+(p.closed?'<div class="step end"><i>■</i><span>'+esc(p.closed)+'</span><small></small></div>':'')+'</div>'}
+function miniSteps(p){var ci=PHASES.indexOf(p.phase);return '<div class="mini">'+PHASES.map(function(x,i){return '<b class="'+(i<ci?'d':i===ci?'c':'')+'"></b>'}).join("")+'</div>'}
+var SBL=["Indagini in corso","Chiusura indagini e richiesta di rinvio a giudizio","Richiesta di archiviazione","Decreto penale di condanna","Citazione diretta a giudizio","Giudizio immediato","Giudizio direttissimo"];
+var ESN={"Imputazione coatta":"Udienza preliminare","Ulteriori indagini":"Indagini preliminari","Richiesta respinta dal GIP":"Indagini preliminari","Opposto: giudizio immediato":"Primo grado – monocratico"};
+var SBN={"Chiusura indagini e richiesta di rinvio a giudizio":"Udienza preliminare","Citazione diretta a giudizio":"Udienza predibattimentale"};
+var A415=["a415","Avviso di conclusione indagini art. 415-bis (data notifica)","d"];
+var SBF={};
+SBF[SBL[1]]=[A415,["rrg","Richiesta di rinvio a giudizio (data)","d"]];
+SBF[SBL[2]]=[["rich","Richiesta di archiviazione del PM (data)","d"],["avv","Avviso alla persona offesa (data notifica)","d"],["giorni","Termine per opporsi (giorni)","s",["20","30"]],["opp","Opposizione della persona offesa (data)","d"],["udc","Udienza camerale art. 409 (data comunicata)","d"],["udct","Ora","m"],["dg","Data della decisione del GIP","d"],["esito","Esito della decisione","s",["Archiviazione disposta","Ulteriori indagini","Imputazione coatta","Opposizione inammissibile"]],["tui","Termine fissato dal GIP per le ulteriori indagini","d",null,"Ulteriori indagini"],["dic","Ordinanza di imputazione coatta (data)","d",null,"Imputazione coatta"],["upc","Udienza preliminare fissata (data comunicata)","d",null,"Imputazione coatta"],["upt","Ora","m",null,"Imputazione coatta"]];
+SBF[SBL[3]]=[["rich","Richiesta del PM (data)","d"],["emesso","Decreto emesso dal GIP (data)","d"],["notif","Notifica del decreto (data)","d"],["opp","Opposizione proposta (data)","d"],["udo","Udienza dopo l’opposizione (data comunicata)","d"],["udot","Ora","m"],["esito","Esito","s",["Richiesta respinta dal GIP","Non opposto (esecutivo)","Opposto: giudizio immediato","Opposto: giudizio abbreviato","Opposto: patteggiamento","Opposto: oblazione"]]];
+SBF[SBL[4]]=[A415,["cit","Decreto di citazione diretta (data)","d"]];
+SBF[SBL[5]]=[["dt","Richiesta o decreto di giudizio immediato (data)","d"]];
+SBF[SBL[6]]=[["dt","Data del giudizio direttissimo","d"]];
+var SBT={};
+SBT[SBL[1]]=SBT[SBL[4]]="Dall’avviso 415-bis decorrono 20 giorni per memorie, produzioni e richiesta di interrogatorio (termine ordinatorio secondo Cass. 22364/2023): entra tra le scadenze.";
+SBT[SBL[2]]="Il termine di opposizione si calcola dalla notifica dell’avviso alla persona offesa: 20 giorni, 30 per i delitti commessi con violenza alla persona e per il furto in abitazione o con strappo (art. 408, comma 3-bis). Se non scegli, uso 20. L’udienza camerale e il seguito (archiviazione, ulteriori indagini, imputazione coatta) si compilano quando il GIP comunica le date.";
+SBT[SBL[3]]="Opposizione entro 15 giorni dalla notifica del decreto (art. 461 c.p.p.): verifica a chi e quando è stata notificata.";
+function sid(p,k){p.sxids=p.sxids||{};return p.sxids[k]||(p.sxids[k]=uid())}
+function sbBlock(p){var sb=p.sb||SBL[0];
+ var h='<h2>Sbocco delle indagini</h2><div class="card"><label>Scenario</label><select data-sb="'+p.id+'" style="margin-bottom:0">'+SBL.map(function(x){return '<option'+(x===sb?' selected':'')+'>'+x+'</option>'}).join("")+'</select></div>';
+ if(sb===SBL[2]||sb===SBL[3])return h+'<button class="btn block" data-ph="'+p.id+':'+PHASES.indexOf(sb)+'">Passa alla fase: '+sb+'</button>';
+ return h+scenForm(p,sb)}
+var STADI=["Questioni preliminari","Ammissione delle prove","Istruttoria dibattimentale","Discussione","Decisione e lettura del dispositivo","Motivazione e impugnazione"];
+var TSTATI=["Da citare","Citato","Escusso","Rinunciato"];
+function dibBlock(p){if(p.phase!==PHASES[5]&&p.phase!==PHASES[6])return "";
+ var d=p.db||{};
+ var h='<h2>Dibattimento</h2><form class="card" data-f="dib"><div class="row"><div class="grow">'+inp("pu","Prima udienza",d.pu,"date")+'</div><div class="grow">'+inp("pt","Ora",d.pt,"time")+'</div></div>'+inp("lt","Lista testi depositata il",d.lt,"date")+'<label>Stadio</label><select name="st"><option value="">—</option>'+STADI.map(function(x){return '<option'+(d.st===x?' selected':'')+'>'+x+'</option>'}).join("")+'</select><button class="btn block">Salva</button><div class="sub" style="margin-top:8px">Lista testi: almeno 7 giorni liberi prima della prima udienza (art. 468 c.p.p.). Il promemoria indica l’ultimo giorno utile e entra tra le scadenze: verifica sempre il calcolo nel caso concreto.</div></form><h2>Testimoni</h2>';
+ (p.testi||[]).forEach(function(x){if(S.editT===x.id){h+=tform(p,x);return}h+='<div class="card"><div class="row"><div class="grow"><div class="t" style="font-weight:600">'+esc(x.nome)+'</div><div class="sub">'+esc(x.per)+'</div></div><button class="btn ghost" data-tedit="'+p.id+':'+x.id+'" aria-label="Modifica">✎</button><button class="btn ghost" data-delt="'+p.id+':'+x.id+'" aria-label="Elimina">✕</button></div><div class="row" style="margin-top:8px"><select data-tm="'+p.id+':'+x.id+'" aria-label="Ammissione" style="margin:0">'+TAM.map(function(s){return '<option'+((x.am||TAM[0])===s?' selected':'')+'>'+s+'</option>'}).join("")+'</select><select data-ts="'+p.id+':'+x.id+'" aria-label="Stato" style="margin:0">'+TSTATI.map(function(s){return '<option'+(x.st===s?' selected':'')+'>'+s+'</option>'}).join("")+'</select></div></div>'});
+ return h+'<form class="card" data-f="ts"><label>Nuovo testimone</label><input name="nome" placeholder="Nome e cognome (o sigla)" required><select name="per"><option>Lista difesa</option><option>Lista PM</option><option>Lista parte civile</option></select><button class="btn block">Aggiungi</button></form>'+proveHtml(p)}
+var TAM=["In attesa","Ammesso","Non ammesso","Revocato"];
+var TMOT=["Mancata o irregolare citazione o notifica","Legittimo impedimento dell’imputato","Legittimo impedimento del difensore","Astensione dei difensori","Assenza dei testimoni","Richiesta di termine a difesa","Esigenze di ruolo o del giudice","Mutamento del giudice (rinnovazione)","Adempimenti istruttori","Altro"];
+var PTIPI=["Documento","Consulenza tecnica di parte","Perizia","Esame dell’imputato","Altro"];
+var PPROV=["In attesa","Ammessa","Non ammessa","Revocata","Acquisita","Acquisita concordata"];
+function uform(u){return '<form class="card" data-f="ud">'+(u.id?EN:"")+'<input type="hidden" name="uid" value="'+(u.id||"")+'"><label style="font-weight:600">'+(u.id?"Modifica udienza":"Registra un’udienza svolta")+'</label>'+inp("date","Data dell’udienza",u.date,"date",1)+inp("att","Attività svolta",u.att)+'<label>Motivo del rinvio</label><select name="mot"><option value="">Nessun rinvio</option>'+TMOT.map(function(x){return '<option'+(u.mot===x?' selected':'')+'>'+x+'</option>'}).join("")+'</select><div class="row"><div class="grow">'+inp("next","Rinvio al",u.next,"date")+'</div><div class="grow">'+inp("ntm","Ora",u.ntm,"time")+'</div></div>'+inp("nt","Note",u.nt)+(u.id?'':'<button class="btn block">Registra udienza</button>')+(u.id?CANC:'')+'<div class="sub" style="margin-top:8px">La data del rinvio entra tra le scadenze; le udienze fissate nello stesso giorno si segnano come svolte.</div></form>'}
+function udzHtml(p){var h='<h2>Esito delle udienze e rinvii</h2>';
+ (p.udz||[]).slice().sort(function(a,b){return b.date.localeCompare(a.date)}).forEach(function(u){if(S.editU===u.id){h+=uform(u);return}
+  h+='<div class="card"><div class="row"><div class="grow"><div class="t" style="font-weight:600">'+fmt(u.date)+(u.att?' — '+esc(u.att):'')+'</div><div class="sub">'+(u.mot?'<span class="chip">'+esc(u.mot)+'</span>':'')+(u.next?'Rinvio al '+fmt(u.next)+(u.ntm?' ore '+esc(u.ntm):''):'')+'</div>'+(u.nt?'<div class="sub">'+esc(u.nt)+'</div>':'')+'</div><button class="btn ghost" data-uedit="'+p.id+':'+u.id+'" aria-label="Modifica">✎</button><button class="btn ghost" data-delu="'+p.id+':'+u.id+'" aria-label="Elimina">✕</button></div></div>'});
+ return h+uform({})}
+function proveHtml(p){var h='<h2>Prove documentali e altre prove</h2>';
+ (p.prove||[]).forEach(function(x){if(S.editR===x.id){h+=rform(p,x);return}h+='<div class="card"><div class="row"><div class="grow"><div class="t" style="font-weight:600">'+esc(x.ogg)+'</div><div class="sub"><span class="chip">'+esc(x.tipo)+'</span>'+esc(x.da)+(x.dp?' · provvedimento del '+fmt(x.dp):'')+'</div></div><button class="btn ghost" data-redit="'+p.id+':'+x.id+'" aria-label="Modifica">✎</button><button class="btn ghost" data-delp="'+p.id+':'+x.id+'" aria-label="Elimina">✕</button></div><select data-tp="'+p.id+':'+x.id+'" aria-label="Provvedimento" style="margin:8px 0 0">'+PPROV.map(function(s){return '<option'+(x.pv===s?' selected':'')+'>'+s+'</option>'}).join("")+'</select></div>'});
+ return h+'<form class="card" data-f="pr"><label>Nuova prova</label><input name="ogg" placeholder="Oggetto (es. cartella clinica, perizia fonica)" required><select name="tipo">'+PTIPI.map(function(x){return '<option>'+x+'</option>'}).join("")+'</select><select name="da"><option>Richiesta dalla difesa</option><option>Richiesta dal PM</option><option>Richiesta dalla parte civile</option></select><button class="btn block">Aggiungi</button></form>'+sentHtml(p)}
+var MOTIV=["Contestuale","Differita entro 15 giorni","Differita con termine fino a 90 giorni"];
+var SES=["Condanna","Assoluzione","Non doversi procedere","Altro"];
+function sel(n,l,o,cur){return '<label>'+l+'</label><select name="'+n+'"><option value="">—</option>'+o.map(function(x){return '<option'+(cur===x?' selected':'')+'>'+x+'</option>'}).join("")+'</select>'}
+function sentHtml(p){var s=p.sn||{};
+ var h='<h2>Sentenza</h2><form class="card" data-f="sn">'+inp("dl","Lettura del dispositivo",s.dl,"date")+sel("es","Esito",SES,s.es)+inp("pena","Pena o formula assolutoria",s.pena)+sel("mod","Motivazione",MOTIV,s.mod)+inp("td","Termine per il deposito della motivazione",s.td,"date")+inp("dm","Motivazione depositata il",s.dm,"date")+sel("tg","Termine per impugnare (giorni)",["15","30","45"],s.tg)+inp("dec","Decorrenza del termine",s.dec,"date")+inp("ip","Impugnazione proposta il",s.ip,"date")+'<button class="btn block">Salva sentenza</button><div class="sub" style="margin-top:8px">Termine e decorrenza li scegli tu in base al caso (dalla lettura, dalla scadenza del termine di deposito, dalla notifica dell’avviso di deposito). Il termine entra tra le scadenze e si segna come fatto quando indichi l’impugnazione.</div></form>';
+ if(s.dl)h+='<button class="btn block" data-ph="'+p.id+':7" style="margin-bottom:8px">Passa a: Appello</button>';
+ return h}
+function appHtml(p){if(p.phase!==PHASES[7])return "";var a=p.ap||{},d=p.ad||{};
+ var h='<h2>Appello</h2>'+(a.rup?'':'<div class="card" style="background:var(--warn-bg);color:var(--warn)"><b>Presenza in udienza:</b> in appello la trattazione è scritta, salvo richiesta di udienza partecipata entro 15 giorni dalla notifica della citazione (art. 598-bis c.p.p.). Ricordati di presentarla.</div>')+'<form class="card" data-f="ap">'+sel("imp","Impugnante",["Difesa","Pubblico ministero","Entrambi"],a.imp)+inp("da","Atto di appello depositato il",a.da,"date")+sel("mot","Motivi",["Contestuali all’atto","Con atto separato"],a.mot)+sel("rito","Rito",["Udienza pubblica","Camera di consiglio (rito cartolare)","Con discussione orale"],a.rito)+'<div class="row"><div class="grow">'+inp("ud","Udienza di appello",a.ud,"date")+'</div><div class="grow">'+inp("ut","Ora",a.ut,"time")+'</div></div>'+inp("coll","Sezione o collegio",a.coll)+inp("citn","Notifica del decreto di citazione (data)",a.citn,"date")+inp("rup","Richiesta di udienza partecipata presentata il",a.rup,"date")+inp("mn","Motivi nuovi depositati il",a.mn,"date")+inp("mr","Memoria di replica depositata il",a.mr,"date")+sel("ri","Rinnovazione dell’istruttoria",["Non richiesta","Richiesta","Disposta","Respinta"],a.ri)+sel("cb","Concordato sui motivi",["Non proposto","Proposto","Accolto","Rigettato"],a.cb)+'<button class="btn block">Salva appello</button><div class="sub" style="margin-top:8px">Con la data dell’udienza si creano i promemoria per motivi nuovi e memorie (15 giorni prima, art. 585 c. 4) e per la replica (5 giorni prima); con la notifica della citazione, quello per chiedere l’udienza partecipata (15 giorni, art. 598-bis). Il calcolo è prudenziale, a giorni liberi: verificalo nel caso concreto.</div></form>';
+ h+='<h2>Decisione di appello</h2><form class="card" data-f="ad">'+inp("dsa","Lettura del dispositivo",d.dsa,"date")+sel("es","Esito",["Conferma","Riforma","Inammissibilità","Altro"],d.es)+inp("disp","Dispositivo in sintesi",d.disp)+inp("td","Termine per il deposito della motivazione",d.td,"date")+inp("dma","Motivazione depositata il",d.dma,"date")+sel("tg","Termine per ricorrere in Cassazione (giorni)",["15","30","45"],d.tg)+inp("dec","Decorrenza del termine",d.dec,"date")+inp("ip","Ricorso proposto il",d.ip,"date")+'<button class="btn block">Salva decisione</button><div class="sub" style="margin-top:8px">Termine e decorrenza li scegli tu in base al caso. Il termine entra tra le scadenze e si segna come fatto quando indichi il ricorso.</div></form>';
+ if(d.dsa)h+='<button class="btn block" data-ph="'+p.id+':8" style="margin-bottom:8px">Passa a: Cassazione</button>';
+ return h}
+function casHtml(p){if(p.phase!==PHASES[8])return "";var a=p.cs||{},d=p.cd||{};
+ var h='<h2>Ricorso per Cassazione</h2>'+((a.rto||a.rito==="Udienza pubblica"||a.rito==="Camera di consiglio partecipata")?'':'<div class="card" style="background:var(--warn-bg);color:var(--warn)"><b>Presenza in udienza:</b> in Cassazione il ricorso è deciso in camera di consiglio senza le parti, salvo richiesta di trattazione orale presentata dal difensore abilitato entro 25 giorni liberi prima dell’udienza (art. 611, comma 1-bis). Ricordati di presentarla.</div>')+'<form class="card" data-f="cs">'+sel("ric","Ricorrente",["Difesa","Pubblico ministero","Parte civile","Più parti"],a.ric)+inp("da","Ricorso depositato il",a.da,"date")+sel("mot","Motivi",["Contestuali all’atto","Con atto separato"],a.mot)+inp("sez","Sezione",a.sez)+sel("rito","Rito",["Udienza pubblica","Camera di consiglio non partecipata","Camera di consiglio partecipata"],a.rito)+'<div class="row"><div class="grow">'+inp("ud","Udienza",a.ud,"date")+'</div><div class="grow">'+inp("ut","Ora",a.ut,"time")+'</div></div>'+inp("rto","Richiesta di trattazione orale presentata il",a.rto,"date")+inp("mn","Motivi nuovi o memorie depositati il",a.mn,"date")+inp("mr","Memoria di replica depositata il",a.mr,"date")+'<button class="btn block">Salva ricorso</button><div class="sub" style="margin-top:8px">Con la data dell’udienza si creano i promemoria per motivi nuovi e memorie (15 giorni liberi prima, 10 se camera di consiglio partecipata) e per la replica (5 giorni liberi prima, 3 se partecipata). Verifica sempre il calcolo nel caso concreto.</div></form>';
+ h+='<h2>Decisione della Cassazione</h2><form class="card" data-f="cd">'+inp("dd","Data della decisione",d.dd,"date")+sel("es","Esito",["Rigetto","Inammissibilità","Annullamento con rinvio","Annullamento senza rinvio","Altro"],d.es)+inp("disp","Dispositivo in sintesi",d.disp)+inp("dep","Motivazione depositata il",d.dep,"date")+inp("gr","Giudice del rinvio (se annullamento con rinvio)",d.gr)+'<button class="btn block">Salva decisione</button></form>';
+ if(d.es==="Annullamento con rinvio")h+='<div class="card" style="background:var(--warn-bg);color:var(--warn)">Annullamento con rinvio: il procedimento prosegue davanti al giudice del rinvio. Registra le nuove udienze nel registro qui sopra.</div>';
+ return h}
+function scenForm(p,sb){var h="";var sp=SBF[sb];if(!sp)return h;
+ var v=(p.sx||{})[sb]||{};
+ h+='<form class="card" data-f="sbx"><input type="hidden" name="key" value="'+esc(sb)+'">';
+ sp.forEach(function(f){if(f[4]&&v.esito!==f[4])return;h+=f[2]==="s"?'<label>'+f[1]+'</label><select name="'+f[0]+'"'+(f[0]==="esito"?' data-auto="1"':'')+'><option value="">—</option>'+f[3].map(function(o){return '<option'+(v[f[0]]===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select>':inp(f[0],f[1],v[f[0]],f[2]==="d"?"date":f[2]==="m"?"time":"text")});
+ h+='<button class="btn block">Salva</button>'+(SBT[sb]?'<div class="sub" style="margin-top:8px">'+SBT[sb]+'</div>':'')+'</form>';
+ var nx=SBN[sb]||ESN[v.esito];if(nx)h+='<button class="btn block" data-ph="'+p.id+':'+PHASES.indexOf(nx)+'" style="margin-bottom:8px">Passa a: '+nx+'</button>';
+ if(sb===SBL[2]&&v.esito==="Archiviazione disposta"||sb===SBL[3]&&v.esito==="Non opposto (esecutivo)")h+='<div class="card" style="background:var(--warn-bg);color:var(--warn)">'+(sb===SBL[2]?"Procedimento archiviato.":"Decreto penale divenuto esecutivo.")+'</div>';
+ return h}
+function pmgipForm(p){return '<h2>PM e GIP</h2><form class="card" data-f="pm">'+inpL("authority","Procura della Repubblica (scrivi la città o scegli)",p.authority,"dl-uf-pr")+msel("pm","Pubblico ministero",p.pm,"PM",["PM"])+msel("gip","GIP procedente",p.gip,"GIP",JUDGE_ROLES)+'<label>N. RG GIP</label><input name="rggip" placeholder="Es. 1234/26 RG GIP" value="'+esc(p.rggip||"")+'"><button class="btn block">Salva</button></form>';}
+function archDpc(p){if(p.phase!==SBL[2]&&p.phase!==SBL[3])return "";if(isPO(p)&&p.phase===SBL[3])return pmgipForm(p)+'<h2>Decreto penale di condanna</h2><div class="card">Il decreto penale viene opposto dall’imputato: la persona offesa non ha termini da rispettare in questa fase. Registra l’evoluzione dalle scadenze.</div>';return pmgipForm(p)+'<h2>'+esc(p.phase)+'</h2>'+scenForm(p,p.phase)}
+function clientSelect(){
+ if(!CL.length)return '<p class="sub">Per creare una pratica serve almeno un cliente.</p><button type="button" class="btn block" data-nclient="1" style="margin-bottom:12px">Crea cliente</button>';
+ var o=CL.slice().sort(function(a,b){return a.name.localeCompare(b.name)}).map(function(c){return '<option value="'+c.id+'"'+(c.id===S.cid?' selected':'')+'>'+esc(c.name)+'</option>'}).join("");
+ return '<label>Cliente</label><select name="cid" required><option value="">Scegli…</option>'+o+'</select><button type="button" class="btn ghost" data-nclient="1">+ Nuovo cliente</button><br>';
+}
+function clients(){var q=S.cq||"";
+ var it=CL.filter(function(c){var ps=DB.filter(function(p){return p.cid===c.id});return matchAll([c.name,c.ruolo,c.cf,c.phone,c.email].concat(ps.map(hay)).join(" "),q)}).sort(function(a,b){return String(a.name).localeCompare(String(b.name),"it",{sensitivity:"base"})});
+ var h='<h1>Clienti</h1><button class="btn block" data-nclient="1" style="margin-bottom:12px">Nuovo cliente</button><input class="search" id="q" type="search" placeholder="Cerca per nome o RGNR…" value="'+esc(q)+'">';
+ if(!it.length)h+='<div class="empty">'+(CL.length?'Nessun cliente trovato.':'Nessun cliente. Creane uno per aprire la prima pratica.')+'</div>';
+ var last="";
+ it.forEach(function(c){var ini=String(c.name||"?").trim().charAt(0).toUpperCase()||"?";if(ini!==last){last=ini;h+='<div class="grp">'+esc(ini)+'</div>'}
+  var ps=DB.filter(function(p){return p.cid===c.id}).sort(function(a,b){return String(a.rg||"").localeCompare(String(b.rg||""),"it",{numeric:true})});
+  h+='<div class="card"><div data-copen="'+c.id+'" style="cursor:pointer"><div class="t" style="font-weight:600">'+esc(c.name)+'</div><div class="sub">'+esc(c.ruolo||"Indagato/imputato")+(c.phone?' · '+esc(c.phone):'')+'</div></div>';
+  if(!ps.length)h+='<div class="sub" style="margin-top:6px">Nessuna pratica.</div>';
+  ps.forEach(function(p){h+='<div class="item" data-open="'+p.id+'" style="margin:8px 0 0"><div class="grow"><div class="t">RGNR '+esc(p.rg||"—")+'</div><div class="sub">'+esc(p.phase)+(authOf(p)?' · '+esc(authOf(p)):'')+(p.closed?' · <b>'+esc(p.closed)+'</b>':'')+'</div></div></div>'});
+  h+='</div>'});
+ return h}
+function cdetail(){
+ var c=gc(S.id);if(!c){S.view="clients";return clients()}
+ var ps=DB.filter(function(p){return p.cid===c.id});
+ var h='<button class="btn ghost back" data-go="clients">‹ Clienti</button><h1>'+esc(c.name)+'</h1><div class="card"><dl class="kv" style="margin:0"><dt>Qualità</dt><dd>'+esc(c.ruolo||"Indagato/imputato")+'</dd><dt>Codice fiscale</dt><dd>'+esc(c.cf||"—")+'</dd><dt>Telefono</dt><dd>'+(c.phone?'<a href="tel:'+esc(c.phone.replace(/\s/g,""))+'">'+esc(c.phone)+'</a>':"—")+'</dd><dt>Email</dt><dd>'+(c.email?'<a href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a>':"—")+'</dd>'+(c.notes?'<dt>Note</dt><dd>'+esc(c.notes)+'</dd>':'')+'</dl><button class="btn ghost" data-cedit="'+c.id+'" style="padding:10px 0 0">Modifica dati</button></div><h2>Pratiche</h2>';
+ if(!ps.length)h+='<div class="sub" style="margin-bottom:8px">Nessuna pratica per questo cliente.</div>';
+ ps.forEach(function(p){h+='<div class="item" data-open="'+p.id+'"><div class="grow"><div class="t">'+esc(rgLbl(p))+' '+esc(p.rg||"—")+' · '+esc(p.charge)+'</div><div class="sub">'+esc(authOf(p))+' · '+esc(p.phase)+'</div></div></div>'});
+ h+='<button class="btn block" data-newp="'+c.id+'">Nuova pratica per questo cliente</button>';
+ if(ps.length)h+='<p class="sub" style="text-align:center;margin-top:20px">Per eliminare il cliente, elimina prima le sue pratiche.</p>';
+ else h+='<p style="text-align:center;margin-top:20px">'+(S.confirmDel?'<span class="sub">Eliminare questo cliente?</span><br><button class="btn danger" data-cdel="'+c.id+'">Sì, elimina</button> <button class="btn ghost" data-cancel="1">Annulla</button>':'<button class="btn danger" data-ask="1">Elimina cliente</button>')+'</p>';
+ return h;
+}
+function cform(){
+ var c=(S.eid&&gc(S.eid))||{name:"",cf:"",phone:"",email:"",notes:""};
+ var f=function(n,l,t){return '<label>'+l+'</label><input name="'+n+'" type="'+(t||"text")+'" value="'+esc(c[n])+'"'+(n==="name"?" required":"")+'>'};
+ return '<button class="btn ghost back" '+(S.eid?'data-copen="'+S.eid+'"':'data-go="clients"')+'>‹ Indietro</button><h1>'+(S.eid?'Modifica cliente':'Nuovo cliente')+'</h1><form class="card" data-f="ncl">'+(S.eid?EN:"")+''+f("name","Nome e cognome (o sigla)")+'<label>Qualità</label><select name="ruolo">'+["Indagato/imputato","Persona offesa"].map(function(x){return '<option'+(c.ruolo===x?' selected':'')+'>'+x+'</option>'}).join("")+'</select>'+f("cf","Codice fiscale")+f("phone","Telefono","tel")+f("email","Email","email")+'<label>Note</label><textarea name="notes">'+esc(c.notes)+'</textarea>'+(S.eid?'':'<button class="btn block">Aggiungi cliente</button>')+'</form>';
+}
+function render(){S.pr=false;
+ var V={agenda:agenda,list:list,detail:detail,clients:clients,cdetail:cdetail,cform:cform,form:form,mag:mag,cerca:cerca,sync:syncView};app.innerHTML=V[S.view]().replace(SAVEBTN,"")+magLists();
+ document.querySelectorAll("nav button").forEach(function(b){var v=S.view==="detail"||S.view==="form"?"list":S.view==="cdetail"||S.view==="cform"?"clients":S.view;if(b.dataset.go===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+ var cs=document.querySelector(".step.cur");if(cs){var sc=cs.parentNode;sc.scrollLeft=cs.offsetLeft-(sc.clientWidth-cs.clientWidth)/2}
+ var q=$("#q");if(q){q.addEventListener("input",function(){S[S.view==="clients"?"cq":S.view==="cerca"?"gq":"q"]=q.value;var pos=q.selectionStart;render();var n=$("#q");n.focus();n.setSelectionRange(pos,pos)})}
+}
+function go(v,id){S.view=v;S.id=id||null;S.confirmDel=false;S.rv=null;S.editP=S.editD=S.editM=S.editU=S.editT=S.editR=S.editA=null;render();window.scrollTo(0,0);if(v==="cerca"){var qi=$("#q");if(qi)qi.focus()}}
+
+document.addEventListener("click",function(ev){
+ var t=ev.target.closest("[data-go],[data-open],[data-done],[data-deld],[data-ask],[data-cancel],[data-del],[data-copen],[data-newp],[data-nclient],[data-cedit],[data-cdel],[data-delm],[data-bk],[data-pedit],[data-dedit],[data-medit],[data-xcancel],[data-ph],[data-delt],[data-uedit],[data-delu],[data-delp],[data-delmag],[data-tedit],[data-redit],[data-sy],[data-pr],[data-aedit],[data-dela],[data-undo],[data-rv],[data-rvc]");if(!t)return;
+ var d=t.dataset;if(d.undo){doUndo();return}if(["deld","delm","delt","delp","delu","dela","delmag","del","cdel"].some(function(k){return d[k]})){UNDO={db:JSON.stringify(DB),cl:JSON.stringify(CL),mag:JSON.stringify(MAG)};showUndo()}
+ if(d.done){ev.stopPropagation();var a=d.done.split(":"),p=get(a[0]);p.deadlines.forEach(function(x){if(x.id===a[1])x.done=!x.done});save();render();return}
+ if(d.deld){var b=d.deld.split(":"),q=get(b[0]);q.deadlines=q.deadlines.filter(function(x){return x.id!==b[1]&&x.par!==b[1]});save();render();return}
+ if(d.go){go(d.go);return}
+ if(d.rv){S.rv=S.rv===d.rv?null:d.rv;render();return}
+ if(d.rvc){S.rv=null;render();return}
+ if(d.aedit){S.editA=d.aedit.split(":")[1];render();return}
+ if(d.dela){var aa=d.dela.split(":"),pa=get(aa[0]);pa.parti=(pa.parti||[]).filter(function(x){return x.id!==aa[1]});save();render();return}
+ if(d.sy){syAct(d.sy);return}
+ if(d.pr){periodAct(d.pr);return}
+ if(d.bk){if(d.bk==="exp")exportB();else if(d.bk==="ics")exportIcs();else if(d.bk==="share")shareB();else if(d.bk==="paste2")pasteRestore();else if(d.bk==="cpy")copyB();else if(d.bk==="pst")parseBackup(($("#paste")||{}).value||"");else if(d.bk==="ok"){DB=S.pend.practices;CL=S.pend.clients;if(S.pend.mag)MAG=S.pend.mag;if(S.pendSY){SY=S.pendSY;S.pendSY=null;saveSY()}S.pend=null;S.msg="Dati ripristinati.";save(1);try{localStorage.setItem(DKEY,"0")}catch(e){}render()}else{S.pend=null;S.pendSY=null;S.msg="";render()}return}
+ if(d.uedit){S.editU=d.uedit.split(":")[1];render();return}
+ if(d.delu){var a8=d.delu.split(":"),p8=get(a8[0]),u8=p8.udz.filter(function(x){return x.id===a8[1]})[0];p8.udz=p8.udz.filter(function(x){return x.id!==a8[1]});if(u8)p8.deadlines=p8.deadlines.filter(function(x){return x.id!==u8.nid});save();render();return}
+ if(d.tedit){S.editT=d.tedit.split(":")[1];render();return}
+ if(d.redit){S.editR=d.redit.split(":")[1];render();return}
+ if(d.delmag){MAG=MAG.filter(function(x){return x.id!==d.delmag});save();render();return}
+ if(d.delp){var a9=d.delp.split(":"),p9=get(a9[0]);p9.prove=p9.prove.filter(function(x){return x.id!==a9[1]});save();render();return}
+ if(d.delt){var a5=d.delt.split(":"),p5=get(a5[0]);p5.testi=p5.testi.filter(function(x){return x.id!==a5[1]});save();render();return}
+ if(d.ph){var ap=d.ph.split(":");setPhase(get(ap[0]),PHASES[+ap[1]]);return}
+ if(d.pedit){S.editP=d.pedit;render();return}
+ if(d.dedit){S.editD=d.dedit.split(":")[1];render();return}
+ if(d.medit){S.editM=d.medit.split(":")[1];render();return}
+ if(d.xcancel){S.editP=S.editD=S.editM=S.editU=S.editT=S.editR=S.editA=null;render();return}
+ if(d.delm){var a2=d.delm.split(":"),pp=get(a2[0]),mm=pp.misure.filter(function(x){return x.id===a2[1]})[0];pp.misure=pp.misure.filter(function(x){return x.id!==a2[1]});if(mm)pp.deadlines=pp.deadlines.filter(function(x){return x.id!==mm.tid&&x.id!==mm.uid2&&x.id!==mm.gid});save();render();return}
+ if(d.copen){go("cdetail",d.copen);return}
+ if(d.newp){S.cid=d.newp==="new"?null:d.newp;go("form");return}
+ if(d.nclient){S.eid=null;go("cform");return}
+ if(d.cedit){S.eid=d.cedit;go("cform");return}
+ if(d.cdel){CL=CL.filter(function(x){return x.id!==d.cdel});save();go("clients");return}
+ if(d.open){go("detail",d.open);return}
+ if(d.ask){S.confirmDel=true;render();return}
+ if(d.cancel){S.confirmDel=false;render();return}
+ if(d.del){DB=DB.filter(function(x){return x.id!==d.del});save();go("list")}
+});
+document.addEventListener("submit",function(ev){
+ var f=ev.target.closest("form[data-f]");if(!f)return;ev.preventDefault();
+ var v={};new FormData(f).forEach(function(x,k){v[k]=String(x).trim()});var k=f.dataset.f,p=get(S.id);Object.keys(v).forEach(function(q){if(v[q]==="__new__")v[q]=(v[q+"_new"]||"").trim()});learnMag(v,p&&p.phase);
+ if(k==="un"){p.deadlines.push({id:uid(),date:v.date,time:v.time,title:v.title,type:"udienza",done:false,ph:p.phase})}
+ if(k==="dl"){var nd={id:uid(),date:v.date,time:v.time,title:v.title,type:v.type,done:false,ph:p.phase};p.deadlines.push(nd);mkAdm(p,nd)}
+ if(k==="cs"){p.cs=v;syncDl(p,sid(p,"cu"),v.ud,"Udienza in Cassazione"+(v.sez?" – "+v.sez:""),"udienza",v.ut);
+  var pr=v.rito==="Camera di consiglio partecipata",n1=pr?10:15,n2=pr?3:5;syncDl(p,sid(p,"cm"),v.ud?addDays(v.ud,-(n1+1)):"","Cassazione: motivi nuovi e memorie, ultimo giorno utile ("+n1+" giorni liberi prima)","termine");
+  syncDl(p,sid(p,"cr"),v.ud?addDays(v.ud,-(n2+1)):"","Cassazione: memoria di replica, ultimo giorno utile ("+n2+" giorni liberi prima)","termine");
+  var nop=v.rito!=="Udienza pubblica"&&v.rito!=="Camera di consiglio partecipata";
+  syncDl(p,sid(p,"cto"),(v.ud&&nop)?addDays(v.ud,-26):"","Cassazione: richiesta di trattazione orale, ultimo giorno utile (25 giorni liberi prima, art. 611 c. 1-bis)","termine");
+  syncDl(p,sid(p,"ctp"),(v.ud&&nop)?addDays(v.ud,-31):"","Preavviso: tra 5 giorni scade la richiesta di trattazione orale in Cassazione","termine");
+  var c1=p.deadlines.filter(function(x){return x.id===sid(p,"cm")})[0];if(c1)c1.done=!!v.mn;
+  var c2=p.deadlines.filter(function(x){return x.id===sid(p,"cr")})[0];if(c2)c2.done=!!v.mr;var c3=p.deadlines.filter(function(x){return x.id===sid(p,"cto")})[0];if(c3)c3.done=!!v.rto;var c4=p.deadlines.filter(function(x){return x.id===sid(p,"ctp")})[0];if(c4)c4.done=!!v.rto}
+ if(k==="cd"){p.cd=v;var ch=(v.es==="Rigetto"||v.es==="Inammissibilità")?"Irrevocabile":"";if(ch){p.closed=ch;p.closedAuto=true}else if(p.closedAuto){p.closed="";p.closedAuto=false}}
+ if(k==="ap"){p.ap=v;syncDl(p,sid(p,"au"),v.ud,"Udienza di appello"+(v.coll?" – "+v.coll:""),"udienza",v.ut);
+  syncDl(p,sid(p,"am"),v.ud?addDays(v.ud,-16):"","Motivi nuovi e memorie: ultimo giorno utile (15 giorni liberi prima, art. 585 c. 4 c.p.p.)","termine");syncDl(p,sid(p,"ar"),v.ud?addDays(v.ud,-6):"","Appello: memoria di replica, ultimo giorno utile (5 giorni liberi prima)","termine");syncDl(p,sid(p,"apc"),v.citn?addDaysS(p,v.citn,15):"","Richiesta di udienza partecipata (15 gg dalla notifica della citazione, art. 598-bis)","termine");syncDl(p,sid(p,"apv"),v.citn?addDays(addDaysS(p,v.citn,15),-5):"","Preavviso: tra 5 giorni scade la richiesta di udienza partecipata in appello","termine");
+  var b1=p.deadlines.filter(function(x){return x.id===sid(p,"am")})[0];if(b1)b1.done=!!v.mn;var b4=p.deadlines.filter(function(x){return x.id===sid(p,"ar")})[0];if(b4)b4.done=!!v.mr;var b5=p.deadlines.filter(function(x){return x.id===sid(p,"apc")})[0];if(b5)b5.done=!!v.rup;var b6=p.deadlines.filter(function(x){return x.id===sid(p,"apv")})[0];if(b6)b6.done=!!v.rup}
+ if(k==="ad"){p.ad=v;syncDl(p,sid(p,"atd"),v.td,"Termine per il deposito della motivazione (appello)","termine");
+  var b2=p.deadlines.filter(function(x){return x.id===sid(p,"atd")})[0];if(b2)b2.done=!!v.dma;
+  syncDl(p,sid(p,"aig"),(v.dec&&v.tg)?addDaysS(p,v.dec,+v.tg):"","Termine per ricorrere in Cassazione ("+v.tg+" gg)","termine");
+  var b3=p.deadlines.filter(function(x){return x.id===sid(p,"aig")})[0];if(b3)b3.done=!!v.ip}
+ if(k==="sn"){p.sn=v;
+  syncDl(p,sid(p,"td"),v.td,"Termine per il deposito della motivazione","termine");
+  var a1=p.deadlines.filter(function(x){return x.id===sid(p,"td")})[0];if(a1)a1.done=!!v.dm;
+  syncDl(p,sid(p,"ig"),(v.dec&&v.tg)?addDaysS(p,v.dec,+v.tg):"","Termine per impugnare la sentenza ("+v.tg+" gg)","termine");
+  var a2=p.deadlines.filter(function(x){return x.id===sid(p,"ig")})[0];if(a2)a2.done=!!v.ip}
+ if(k==="ud"){p.udz=p.udz||[];var u=v.uid&&p.udz.filter(function(x){return x.id===v.uid})[0];if(!u){u={id:uid(),nid:uid()};p.udz.push(u)}
+  u.date=v.date;u.att=v.att;u.mot=v.mot;u.next=v.next;u.ntm=v.ntm;u.nt=v.nt;
+  syncDl(p,u.nid,v.next,"Udienza di rinvio"+(v.mot?" – "+v.mot.toLowerCase():""),"udienza",v.ntm);
+  p.deadlines.forEach(function(d){if(d.type==="udienza"&&d.date===v.date&&d.id!==u.nid)d.done=true});if(!SILENT)S.editU=null}
+ if(k==="pr"){p.prove=p.prove||[];p.prove.push({id:uid(),ogg:v.ogg,tipo:v.tipo,da:v.da,pv:"In attesa",dp:""})}
+ if(k==="dib"){p.db=v;syncDl(p,sid(p,"pu"),v.pu,"Prima udienza dibattimentale","udienza",v.pt);syncDl(p,sid(p,"lt"),v.pu?addDays(v.pu,-8):"","Deposito lista testi: ultimo giorno utile (7 giorni liberi, art. 468 c.p.p.)","termine");var ltd=p.deadlines.filter(function(x){return x.id===sid(p,"lt")})[0];if(ltd)ltd.done=!!v.lt}
+ if(k==="ts"){p.testi=p.testi||[];p.testi.push({id:uid(),nome:v.nome,per:v.per,st:"Da citare"})}
+ if(k==="sbx"){p.sx=p.sx||{};var sb=v.key||p.sb||SBL[0];p.sx[sb]=v;
+  if(sb===SBL[2]){var gg0=+(v.giorni||20);syncDl(p,sid(p,"opp"),v.avv?addDaysS(p,v.avv,gg0):"","Termine opposizione alla richiesta di archiviazione ("+gg0+" gg)","termine");syncDl(p,sid(p,"udc"),v.udc,"Udienza camerale art. 409"+(p.gip?" – "+p.gip:""),"udienza",v.udct);
+   syncDl(p,sid(p,"tui"),v.esito==="Ulteriori indagini"?v.tui:"","Scadenza delle ulteriori indagini fissata dal GIP","termine");
+   syncDl(p,sid(p,"ic"),v.esito==="Imputazione coatta"&&v.dic?addDays(v.dic,10):"","PM: formulazione dell’imputazione (10 gg, art. 409 c.p.p.)","termine");
+   syncDl(p,sid(p,"upc"),v.esito==="Imputazione coatta"?v.upc:"","Udienza preliminare dopo imputazione coatta"+(p.gip?" – "+p.gip:""),"udienza",v.upt);
+   var o1=p.deadlines.filter(function(x){return x.id===sid(p,"opp")})[0];if(o1)o1.done=!!v.opp;
+   var o2=p.deadlines.filter(function(x){return x.id===sid(p,"udc")})[0];if(o2)o2.done=!!v.dg}
+  if(sb===SBL[3]){syncDl(p,sid(p,"dpc"),v.notif?addDaysS(p,v.notif,15):"","Termine opposizione a decreto penale (15 gg)","termine");
+   var o3=p.deadlines.filter(function(x){return x.id===sid(p,"dpc")})[0];if(o3)o3.done=!!v.opp;
+   syncDl(p,sid(p,"udo"),v.udo,"Udienza dopo l’opposizione a decreto penale"+(p.gip?" – "+p.gip:""),"udienza",v.udot)}
+  if(sb===SBL[1]||sb===SBL[4])syncDl(p,sid(p,"415"),v.a415?addDaysS(p,v.a415,20):"","Termine art. 415-bis (20 gg): memorie e richiesta di interrogatorio","termine");
+  var chiuso=(sb===SBL[2]&&v.esito==="Archiviazione disposta")?"Archiviata":(sb===SBL[3]&&v.esito==="Non opposto (esecutivo)")?"Decreto penale esecutivo":"";
+  if(chiuso){p.closed=chiuso;p.closedAuto=true}else if(p.closedAuto){p.closed="";p.closedAuto=false}}
+ if(k==="arr"){var a0=p.arr||{},ids=a0.ids||{a:uid(),b:uid(),c:uid(),d:uid()};p.arr={tipo:v.tipo,date:v.date,time:v.time,ud:v.ud,ut:v.ut,ids:ids};
+  if(v.date){var tm0=v.time||"00:00",x1=addHours(v.date,tm0,24),x2=addHours(v.date,tm0,48),x3=addHours(v.date,tm0,96);
+   syncDl(p,ids.a,x1[0],"Promemoria: messa a disposizione del PM (24 h)","termine",x1[1]);
+   syncDl(p,ids.b,x2[0],"Promemoria: richiesta di convalida al GIP (48 h)","termine",x2[1]);
+   syncDl(p,ids.c,x3[0],"Promemoria: limite per l’ordinanza di convalida (96 h)","termine",x3[1])}
+  else{syncDl(p,ids.a,"");syncDl(p,ids.b,"");syncDl(p,ids.c,"")}
+  syncDl(p,ids.d,v.ud,"Udienza di convalida – "+v.tipo.toLowerCase()+(p.gip?" ("+p.gip+")":""),"udienza",v.ut)}
+ if(k==="te"){var tx=p.testi.filter(function(x){return x.id===v.tid})[0];if(tx){tx.nome=v.nome;tx.per=v.per}if(!SILENT)S.editT=null}
+ if(k==="re"){var rx=p.prove.filter(function(x){return x.id===v.rid})[0];if(rx){rx.ogg=v.ogg;rx.dp=v.dp;rx.tipo=v.tipo;rx.da=v.da}if(!SILENT)S.editR=null}
+ if(k==="mag"){addMag(MAG,v.name,v.role)}
+ if(k==="pcs"){p.pcDate=v.pc}
+ if(k==="dn"){p.dn=v;syncDl(p,sid(p,"rcu"),v.rcu,"Udienza per il responsabile civile"+(v.rc?" – "+v.rc:""),"udienza",v.rcut)}
+ if(k==="cc"){p.cc=v;var E0=p.phase==="Udienza preliminare"?"Decreto che dispone il giudizio (rinvio a giudizio)":"Prosecuzione con fissazione del dibattimento";
+  if(v.es===E0&&v.pu){p.db=Object.assign({},p.db||{},{pu:v.pu,pt:v.pt});syncDl(p,sid(p,"pu"),v.pu,"Prima udienza dibattimentale","udienza",v.pt);syncDl(p,sid(p,"lt"),addDays(v.pu,-8),"Deposito lista testi: ultimo giorno utile (7 giorni liberi, art. 468 c.p.p.)","termine");var lt0=p.deadlines.filter(function(x){return x.id===sid(p,"lt")})[0];if(lt0)lt0.done=!!p.db.lt}
+  syncDl(p,sid(p,"ig"),(v.es&&v.es!==E0&&v.es!=="Altro"&&v.dec&&v.tg)?addDaysS(p,v.dec,+v.tg):"","Termine per impugnare la sentenza ("+v.tg+" gg)","termine");
+  var ip0=p.deadlines.filter(function(x){return x.id===sid(p,"ig")})[0];if(ip0)ip0.done=!!v.ip}
+ if(k==="rv"){var rp=get(v.pid),rd=rp&&rp.deadlines.filter(function(x){return x.id===v.did})[0];
+  if(rp&&rd&&v.next){rp.udz=rp.udz||[];var uu={id:uid(),nid:uid(),date:rd.date,att:rd.title,mot:v.mot,next:v.next,ntm:v.ntm,nt:""};rp.udz.push(uu);rd.done=true;
+   syncDl(rp,uu.nid,v.next,"Udienza di rinvio"+(v.mot?" – "+v.mot.toLowerCase():""),"udienza",v.ntm);
+   var adt=(v.adm||"").trim()||("Preparare l’udienza del "+fmt(v.next)),adl=v.admd||addDays(v.next,-lead());if(adl<today()&&v.next>=today()&&!v.admd)adl=today();
+   rp.deadlines.push({id:uid(),date:adl,time:"",title:adt,type:"adempimento",done:false,ph:rp.phase})}
+  S.rv=null}
+ if(k==="pn"){p.parti=p.parti||[];p.parti.push({id:uid(),ruolo:v.ruolo,nome:v.nome,dif:v.dif,tel:v.tel,pec:v.pec,nt:""})}
+ if(k==="pa"){var ax=(p.parti||[]).filter(function(x){return x.id===v.aid})[0];if(ax){ax.ruolo=v.ruolo;ax.nome=v.nome;ax.dif=v.dif;ax.tel=v.tel;ax.pec=v.pec;ax.nt=v.nt}if(!SILENT)S.editA=null}
+ if(k==="jf"){if(v.authority!==undefined)setAuth(p,v.authority);setJ(p,v.judge);if(v.pm!==undefined)setPm(p,v.pm);if(v.rggip!==undefined)p.rggip=v.rggip;if(v.rgf!==undefined){p.rgf=p.rgf||{};p.rgf[p.phase]=v.rgf}}
+ if(k==="pe"){if(v.qual)p.qual=v.qual;if(v.stato){var ns=v.stato==="In corso"?"":v.stato;if(ns!==(p.closed||"")){p.closed=ns;p.closedAuto=false}}PHASES.forEach(function(ph,i){if(v["hist_"+i]!==undefined){p.hist=p.hist||{};if(v["hist_"+i])p.hist[ph]=v["hist_"+i];else if(p.hist[ph])p.hist[ph]="—"}});p.rg=v.rg;if(v.pm!=null)setPm(p,v.pm);if(v.rggip!==undefined)p.rggip=v.rggip;if(v.rgf!==undefined){p.rgf=p.rgf||{};p.rgf[p.phase]=v.rgf}p.nosf=!!v.sf&&v.sf.indexOf("Non")===0;if(v.authority!==undefined)setAuth(p,v.authority);p.charge=v.charge;if(v.judge!=null)setJ(p,v.judge);if(v.cid&&v.cid!==p.cid){p.cid=v.cid;p.client=(gc(v.cid)||{}).name||p.client}if(!SILENT)S.editP=null}
+ if(k==="de"){var dd=p.deadlines.filter(function(x){return x.id===v.did})[0];if(dd){dd.title=v.title;dd.date=v.date;dd.time=v.time;dd.type=v.type;if(v.ph!==undefined)dd.ph=v.ph;mkAdm(p,dd)}if(!SILENT)S.editD=null}
+ if(k==="me"){var m2=p.misure.filter(function(x){return x.id===v.mid})[0];if(m2){var q2=v.tipo.split("|");m2.cat=q2[0];m2.tipo=q2[1];m2.date=v.date;syncDl(p,m2.tid,addDaysS(p,v.date,10),"Termine riesame (10 gg) – "+m2.tipo,"termine")}if(!SILENT)S.editM=null}
+ if(k==="mg"){var m3=p.misure.filter(function(x){return x.id===v.mid})[0];m3.g={gd:v.gd,gt:v.gt,gg:v.gg,ge:v.ge};m3.gid=m3.gid||uid();syncDl(p,m3.gid,v.gd,"Udienza GIP – "+m3.tipo+(v.gg?" ("+v.gg+")":""),"udienza",v.gt);var gdl=p.deadlines.filter(function(x){return x.id===m3.gid})[0];if(gdl)gdl.done=!!v.ge}
+ if(k==="fx"){p.fx=p.fx||{};p.fx[p.phase]=v}
+ if(k==="pm"){if(v.authority!==undefined)p.authority=v.authority;p.pm=v.pm;p.gip=v.gip;p.rggip=v.rggip}
+ if(k==="ctu"){var o=p.ctu||{};p.ctu={nome:v.nome,giur:v.giur,dep:v.dep,jid:o.jid||uid(),did:o.did||uid()};syncDl(p,p.ctu.jid,v.giur,"Giuramento CTU"+(v.nome?" – "+v.nome:""),"udienza");syncDl(p,p.ctu.did,v.dep,"Deposito relazione CTU"+(v.nome?" – "+v.nome:""),"termine")}
+ if(k==="ms"){var qq=v.tipo.split("|"),mo={id:uid(),cat:qq[0],tipo:qq[1],date:v.date,r:{},tid:uid()};p.misure=p.misure||[];p.misure.push(mo);syncDl(p,mo.tid,addDaysS(p,v.date,10),"Termine riesame (10 gg) – "+mo.tipo,"termine")}
+ if(k==="mr"){var m=p.misure.filter(function(x){return x.id===v.mid})[0];m.r={rd:v.rd,ru:v.ru,re:v.re,rg:v.rrg};m.uid2=m.uid2||uid();syncDl(p,m.uid2,v.ru,"Udienza riesame – "+m.tipo,"udienza");var tt=p.deadlines.filter(function(d){return d.id===m.tid})[0];if(tt)tt.done=!!v.rd}
+ if(k==="ncl"){var c=S.eid&&gc(S.eid);if(c){c.name=v.name;c.ruolo=v.ruolo;c.cf=v.cf;c.phone=v.phone;c.email=v.email;c.notes=v.notes}else{c={id:uid(),name:v.name,ruolo:v.ruolo,cf:v.cf,phone:v.phone,email:v.email,notes:v.notes};CL.push(c)}if(SILENT){save();return}S.eid=null;save();go("cdetail",c.id);return}
+ if(k==="new"){if(!v.cid)return;var n={id:uid(),code:"",client:(gc(v.cid)||{}).name||"",cid:v.cid,qual:v.qual||(gc(v.cid)||{}).ruolo||"Indagato/imputato",rg:v.rg,pm:v.pm,authority:v.authority,judge:v.judge,phase:v.phase,charge:v.charge,hist:{[v.phase]:today()},deadlines:[],notes:[],fee:{total:Number(v.tot)||0,pay:[]}};if(!isInd(n)){n.authf={};n.authf[n.phase]=n.authority;n.authority="";if(n.judge){n.fj={};n.fj[n.phase]=n.judge}}DB.push(n);save();go("detail",n.id);return}
+ save();if(!SILENT)render();
+});
+document.addEventListener("change",function(ev){var s=ev.target;if(s.dataset&&s.dataset.lead){try{localStorage.setItem(LKEY,s.value)}catch(e){}DB.forEach(function(p){p.deadlines.slice().forEach(function(d){mkAdm(p,d)})});save();render();return}if(s.id==="imp"&&s.files&&s.files[0]){readB(s.files[0]);return}if(s.dataset&&s.dataset.phsel&&s.form){var au=s.form.elements.authority;if(au)au.setAttribute("list",ufId(s.value));return}
+ if(s.dataset&&(s.dataset.pf||s.dataset.pt)){if(s.dataset.pf)S.pf=s.value;else S.pt=s.value;render();return}
+ if(s.dataset&&s.dataset.rr){var mr=MAG.filter(function(x){return x.id===s.dataset.rr})[0];if(mr){mr.role=s.value;save();flashSaved();render()}return}
+ if(s.dataset&&s.dataset.rn){var mg=MAG.filter(function(x){return x.id===s.dataset.rn})[0],nv=s.value.trim();if(mg&&nv&&nv!==mg.name){var ov=mg.name;mg.name=nv;DB.forEach(function(p){["pm","gip","judge","authority"].forEach(function(k){if(p[k]===ov)p[k]=nv});Object.keys(p.fj||{}).forEach(function(k){if(p.fj[k]===ov)p.fj[k]=nv});Object.keys(p.pmf||{}).forEach(function(k){if(p.pmf[k]===ov)p.pmf[k]=nv});Object.keys(p.authf||{}).forEach(function(k){if(p.authf[k]===ov)p.authf[k]=nv});(p.misure||[]).forEach(function(m){if(m.g&&m.g.gg===ov)m.g.gg=nv})});save();flashSaved()}return}
+ if(s.dataset&&s.dataset.newsel){var ni=s.form.elements[s.name+"_new"];if(ni){ni.style.display=s.value==="__new__"?"block":"none";if(s.value==="__new__")ni.focus()}return}
+ if(s.dataset&&s.dataset.auto&&s.form){if(s.form.requestSubmit)s.form.requestSubmit();else s.form.dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}));return}
+ if(s.dataset&&s.dataset.tm){var a6=s.dataset.tm.split(":"),p6=get(a6[0]);p6.testi.forEach(function(x){if(x.id===a6[1])x.am=s.value});save();return}
+ if(s.dataset&&s.dataset.tp){var a7=s.dataset.tp.split(":"),p7=get(a7[0]);p7.prove.forEach(function(x){if(x.id===a7[1]){x.pv=s.value;x.dp=today()}});save();render();return}
+ if(s.dataset&&s.dataset.ts){var a4=s.dataset.ts.split(":"),p4=get(a4[0]);p4.testi.forEach(function(x){if(x.id===a4[1])x.st=s.value});save();return}if(s.dataset&&s.dataset.sb){var pp2=get(s.dataset.sb);pp2.sb=s.value;save();render();return}if(s.dataset&&s.dataset.phase){setPhase(get(s.dataset.phase),s.value)}});
+document.addEventListener("input",function(ev){var f=ev.target.closest&&ev.target.closest("form[data-f]");if(!f||!autoOK(f))return;clearTimeout(asT);asT=setTimeout(function(){autoSave(f)},700)});
+document.addEventListener("change",function(ev){var e=ev.target,f=e.closest&&e.closest("form[data-f]");if(!f||!autoOK(f))return;if(e.dataset&&(e.dataset.auto||e.dataset.newsel&&e.value==="__new__"))return;clearTimeout(asT);autoSave(f)});
+document.addEventListener("focusin",function(ev){var e=ev.target,f=e.closest&&e.closest("form[data-f]"),b=$("#editbar");if(!b)return;clearTimeout(ebT);if(f&&autoOK(f)&&savedBefore(f))b.classList.add("on");else b.classList.remove("on")});
+document.addEventListener("focusout",function(){ebT=setTimeout(function(){var b=$("#editbar"),a=document.activeElement;if(b&&!(a&&a.closest&&a.closest("form[data-f]")))b.classList.remove("on")},300)});
+document.addEventListener("focusout",function(){if(!S.pr)return;setTimeout(function(){var a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;if(S.pr)render()},250)});
+if(window.addEventListener)window.addEventListener("online",function(){pushSoon();pullCheck()});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")pullCheck()});
+setTimeout(pullCheck,1500);
+render();
+})();
+</script>
+</body>
+</html>
