@@ -498,15 +498,18 @@ var SBL=["Indagini in corso","Chiusura indagini e richiesta di rinvio a giudizio
 var ESN={"Imputazione coatta":"Udienza preliminare","Ulteriori indagini":"Indagini preliminari","Richiesta respinta dal GIP":"Indagini preliminari","Opposto: giudizio immediato":"Primo grado – monocratico"};
 var SBN={"Chiusura indagini e richiesta di rinvio a giudizio":"Udienza preliminare","Citazione diretta a giudizio":"Udienza predibattimentale"};
 var A415=["a415","Avviso di conclusione indagini art. 415-bis (data notifica)","d"];
+var A415X=[["mem","Memorie, documenti o richiesta di atti depositati il","d",null,null,"ind"],["ri","Richiesta di interrogatorio presentata il","d",null,null,"ind"],["ii","Interrogatorio fissato (data comunicata)","d",null,null,"ind"],["iit","Ora","m",null,null,"ind"],["ids","Interrogatorio svolto il","d",null,null,"ind"]];
 var SBF={};
-SBF[SBL[1]]=[A415,["rrg","Richiesta di rinvio a giudizio (data)","d"]];
+SBF[SBL[0]]=[["tind","Scadenza del termine delle indagini (art. 405, anche se prorogato)","d"]];
+SBF[SBL[1]]=[A415].concat(A415X,[["rrg","Richiesta di rinvio a giudizio (data)","d"]]);
 SBF[SBL[2]]=[["rich","Richiesta di archiviazione del PM (data)","d"],["avv","Avviso alla persona offesa (data notifica)","d"],["giorni","Termine per opporsi (giorni)","s",["20","30"]],["opp","Opposizione della persona offesa (data)","d"],["udc","Udienza camerale art. 409 (data comunicata)","d"],["udct","Ora","m"],["dg","Data della decisione del GIP","d"],["esito","Esito della decisione","s",["Archiviazione disposta","Ulteriori indagini","Imputazione coatta","Opposizione inammissibile"]],["tui","Termine fissato dal GIP per le ulteriori indagini","d",null,"Ulteriori indagini"],["dic","Ordinanza di imputazione coatta (data)","d",null,"Imputazione coatta"],["upc","Udienza preliminare fissata (data comunicata)","d",null,"Imputazione coatta"],["upt","Ora","m",null,"Imputazione coatta"]];
 SBF[SBL[3]]=[["rich","Richiesta del PM (data)","d"],["emesso","Decreto emesso dal GIP (data)","d"],["notif","Notifica del decreto (data)","d"],["opp","Opposizione proposta (data)","d"],["udo","Udienza dopo l’opposizione (data comunicata)","d"],["udot","Ora","m"],["esito","Esito","s",["Richiesta respinta dal GIP","Non opposto (esecutivo)","Opposto: giudizio immediato","Opposto: giudizio abbreviato","Opposto: patteggiamento","Opposto: oblazione"]]];
-SBF[SBL[4]]=[A415,["cit","Decreto di citazione diretta (data)","d"]];
+SBF[SBL[4]]=[A415].concat(A415X,[["cit","Decreto di citazione diretta (data)","d"]]);
 SBF[SBL[5]]=[["dt","Richiesta o decreto di giudizio immediato (data)","d"]];
 SBF[SBL[6]]=[["dt","Data del giudizio direttissimo","d"]];
 var SBT={};
-SBT[SBL[1]]=SBT[SBL[4]]="Dall’avviso 415-bis decorrono 20 giorni per memorie, produzioni e richiesta di interrogatorio (termine ordinatorio secondo Cass. 22364/2023): entra tra le scadenze.";
+SBT[SBL[0]]="Prima di questa data il PM deve notificare l’avviso di conclusione delle indagini (art. 415-bis, comma 1, c.p.p.) o chiedere l’archiviazione. Aggiorna la data se il termine è prorogato (art. 406). Scaduti i termini senza determinazioni del PM, vedi l’art. 415-ter.";
+SBT[SBL[1]]=SBT[SBL[4]]="Dall’avviso 415-bis decorrono 20 giorni per memorie, documenti, investigazioni difensive, richiesta di atti di indagine, dichiarazioni e richiesta di interrogatorio (termine ordinatorio secondo Cass. 22364/2023): entra tra le scadenze e si segna come fatto quando indichi memorie o richiesta di interrogatorio. Se l’indagato chiede di essere interrogato, il PM deve procedere. Senza avviso, o senza l’interrogatorio richiesto, la richiesta di rinvio a giudizio (art. 416) e il decreto di citazione diretta (art. 552) sono nulli: segnalalo prima della chiusura dell’udienza preliminare o delle questioni preliminari. L’avviso è dovuto alla persona offesa solo per i reati degli artt. 572 e 612-bis c.p. Verifica sempre il testo vigente.";
 SBT[SBL[2]]="Il termine di opposizione si calcola dalla notifica dell’avviso alla persona offesa: 20 giorni, 30 per i delitti commessi con violenza alla persona e per il furto in abitazione o con strappo (art. 408, comma 3-bis). Se non scegli, uso 20. L’udienza camerale e il seguito (archiviazione, ulteriori indagini, imputazione coatta) si compilano quando il GIP comunica le date.";
 SBT[SBL[3]]="Opposizione entro 15 giorni dalla notifica del decreto (art. 461 c.p.p.): verifica a chi e quando è stata notificata.";
 function sid(p,k){p.sxids=p.sxids||{};return p.sxids[k]||(p.sxids[k]=uid())}
@@ -553,7 +556,7 @@ function casHtml(p){if(p.phase!==PHASES[8])return "";var a=p.cs||{},d=p.cd||{};
 function scenForm(p,sb){var h="";var sp=SBF[sb];if(!sp)return h;
  var v=(p.sx||{})[sb]||{};
  h+='<form class="card" data-f="sbx"><input type="hidden" name="key" value="'+esc(sb)+'">';
- sp.forEach(function(f){if(f[4]&&v.esito!==f[4])return;h+=f[2]==="s"?'<label>'+f[1]+'</label><select name="'+f[0]+'"'+(f[0]==="esito"?' data-auto="1"':'')+'><option value="">—</option>'+f[3].map(function(o){return '<option'+(v[f[0]]===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select>':inp(f[0],f[1],v[f[0]],f[2]==="d"?"date":f[2]==="m"?"time":"text")});
+ sp.forEach(function(f){if(f[4]&&v.esito!==f[4])return;if(f[5]==="ind"&&isPO(p))return;h+=f[2]==="s"?'<label>'+f[1]+'</label><select name="'+f[0]+'"'+(f[0]==="esito"?' data-auto="1"':'')+'><option value="">—</option>'+f[3].map(function(o){return '<option'+(v[f[0]]===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select>':inp(f[0],f[1],v[f[0]],f[2]==="d"?"date":f[2]==="m"?"time":"text")});
  h+='<button class="btn block">Salva</button>'+(SBT[sb]?'<div class="sub" style="margin-top:8px">'+SBT[sb]+'</div>':'')+'</form>';
  var nx=SBN[sb]||ESN[v.esito];if(nx)h+='<button class="btn block" data-ph="'+p.id+':'+PHASES.indexOf(nx)+'" style="margin-bottom:8px">Passa a: '+nx+'</button>';
  if(sb===SBL[2]&&v.esito==="Archiviazione disposta"||sb===SBL[3]&&v.esito==="Non opposto (esecutivo)")h+='<div class="card" style="background:var(--warn-bg);color:var(--warn)">'+(sb===SBL[2]?"Procedimento archiviato.":"Decreto penale divenuto esecutivo.")+'</div>';
@@ -680,7 +683,11 @@ document.addEventListener("submit",function(ev){
   if(sb===SBL[3]){syncDl(p,sid(p,"dpc"),v.notif?addDaysS(p,v.notif,15):"","Termine opposizione a decreto penale (15 gg)","termine");
    var o3=p.deadlines.filter(function(x){return x.id===sid(p,"dpc")})[0];if(o3)o3.done=!!v.opp;
    syncDl(p,sid(p,"udo"),v.udo,"Udienza dopo l’opposizione a decreto penale"+(p.gip?" – "+p.gip:""),"udienza",v.udot)}
-  if(sb===SBL[1]||sb===SBL[4])syncDl(p,sid(p,"415"),v.a415?addDaysS(p,v.a415,20):"","Termine art. 415-bis (20 gg): memorie e richiesta di interrogatorio","termine");
+  if(sb===SBL[0])syncDl(p,sid(p,"tind"),v.tind,"Scadenza delle indagini: avviso di conclusione (art. 405) o archiviazione","termine");
+   if(sb===SBL[1]||sb===SBL[4]){syncDl(p,sid(p,"415"),v.a415?addDaysS(p,v.a415,20):"","Termine art. 415-bis (20 gg): memorie e richiesta di interrogatorio","termine");
+    var d415=p.deadlines.filter(function(x){return x.id===sid(p,"415")})[0];if(d415)d415.done=!!(v.mem||v.ri);
+    syncDl(p,sid(p,"415i"),v.ii,"Interrogatorio dell’indagato richiesto dopo l’avviso (art. 415-bis, comma 3)","udienza",v.iit);
+    var d415i=p.deadlines.filter(function(x){return x.id===sid(p,"415i")})[0];if(d415i)d415i.done=!!v.ids;}
   var chiuso=(sb===SBL[2]&&v.esito==="Archiviazione disposta")?"Archiviata":(sb===SBL[3]&&v.esito==="Non opposto (esecutivo)")?"Decreto penale esecutivo":"";
   if(chiuso){p.closed=chiuso;p.closedAuto=true}else if(p.closedAuto){p.closed="";p.closedAuto=false}}
  if(k==="arr"){var a0=p.arr||{},ids=a0.ids||{a:uid(),b:uid(),c:uid(),d:uid()};p.arr={tipo:v.tipo,date:v.date,time:v.time,ud:v.ud,ut:v.ut,ids:ids};
