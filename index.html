@@ -146,7 +146,7 @@ function agenda(){
   h+='<div class="grp '+(x[2]||"")+'">'+x[0]+'</div>';
   it.forEach(function(r){h+='<div class="item" data-open="'+r.p.id+'">'+whenBox(r.d.date)+'<div class="grow"><div class="t"><span class="chip '+r.d.type+'">'+r.d.type+'</span> '+esc(r.d.title)+'</div><div class="sub">'+esc(cname(r.p))+' · '+esc(authD(r.p,r.d))+(r.d.time?' · ore '+esc(r.d.time):'')+'</div></div><button class="chk" data-done="'+r.p.id+':'+r.d.id+'" aria-label="Segna come fatta">&nbsp;</button></div>'});
  });
- return h+(nOld?'<div style="margin:14px 0 0"><button class="btn ghost" data-old="1" style="padding:4px 0;font-size:14px">'+(S.old?'Nascondi le scadute':'Mostra le '+nOld+(nOld===1?' scaduta':' scadute')+' non chiuse')+'</button></div>':'')+prefCard()+backupCard()+'<p class="fine">I dati restano su questo dispositivo. Usa sigle o codici al posto dei nomi completi.</p>';
+ return h+(nOld?'<div style="margin:14px 0 0"><button class="btn ghost" data-old="1" style="padding:4px 0;font-size:14px">'+(S.old?'Nascondi le scadute':'Mostra le '+nOld+(nOld===1?' scaduta':' scadute')+' non chiuse')+'</button></div>':'')+prefCard()+backupCard()+'<p class="fine">Versione dell’app: '+VER+'. I dati restano su questo dispositivo. Usa sigle o codici al posto dei nomi completi.</p>';
 }
 
 function list(){
@@ -503,6 +503,22 @@ function a415Block(p){if(p.phase!=="Indagini preliminari")return "";var v=p.a415
   +inp("az","Azione penale esercitata o archiviazione richiesta il",v.az,"date");
  if(pt.term){var scad=pt.term<today()&&!v.az;h+='<div class="card" style="background:var(--bg);margin:8px 0"><b>Termine del PM per decidere:</b> entro il '+fmt(pt.term)+'<div class="sub">'+pt.n+' mesi dalla scadenza dei termini del 415-bis (art. 407-bis c. 2), calcolati senza sospensione feriale</div>'+(scad?'<div style="margin-top:6px;color:var(--warn);font-weight:600">Termine scaduto senza decisione del PM: l’indagato e la persona offesa possono chiedere al GIP di ordinargli di provvedere (art. 415-ter) e il procuratore generale può avocare le indagini (art. 412).</div>':'')+'</div>'}
  return h+'<div class="sub" style="margin-top:6px">Il termine di 20 giorni entra tra le scadenze, con l’adempimento “Preparare gli atti”. È un termine ordinatorio (Cass. 22364/2023): le richieste della difesa si possono presentare fino alla richiesta di rinvio a giudizio. L’interrogatorio fissato entra tra le udienze. Il termine del PM entra tra le scadenze come promemoria.</div></form>'}
+function applySn(p,v){p.sn=v;var cs=sentCalc(p,v);
+  syncDl(p,sid(p,"td"),cs.td||"","Termine per il deposito della motivazione ("+(cs.tdWhy||"")+")","termine");
+  var a1=p.deadlines.filter(function(x){return x.id===sid(p,"td")})[0];if(a1)a1.done=!!v.dm;
+  syncDl(p,sid(p,"ig"),cs.scad||"","Termine per l’appello: atto con i motivi ("+cs.tg+" gg)","termine");
+  var a2=p.deadlines.filter(function(x){return x.id===sid(p,"ig")})[0];if(a2)a2.done=!!v.ip}
+function applyAd(p,v){p.ad=v;var ca=sentCalc(p,{dl:v.dsa,mod:v.mod,td:v.td,dm:v.dma,ad:v.ad,tg2:v.tg2,dec2:v.dec2});
+  syncDl(p,sid(p,"atd"),ca.td||"","Termine per il deposito della motivazione (appello: "+(ca.tdWhy||"")+")","termine");
+  var b2=p.deadlines.filter(function(x){return x.id===sid(p,"atd")})[0];if(b2)b2.done=!!v.dma;
+  syncDl(p,sid(p,"aig"),ca.scad||"","Termine per ricorrere in Cassazione: atto con i motivi ("+ca.tg+" gg)","termine");
+  var b3=p.deadlines.filter(function(x){return x.id===sid(p,"aig")})[0];if(b3)b3.done=!!v.ip}
+var VER="2026.12-c";
+function lastUd(p){var u=udienze(p).filter(function(d){return d.ph===p.phase&&d.date<=today()});return u[u.length-1]}
+function decBanner(p){if(p.ad&&p.ad.dsa)return "";var u=lastUd(p);
+ return u?'<div class="card" style="background:var(--warn-bg);color:var(--warn)"><b>Udienza di appello del '+fmt(u.date)+'</b>: il dispositivo è stato letto quel giorno?<button class="btn block" data-ap="ad:'+p.id+':'+u.date+'" style="margin-top:8px">Sì, calcola i termini</button></div>':'<div class="sub" style="margin-bottom:8px">Dopo l’udienza di appello inserisci qui la data di lettura del dispositivo: il termine di deposito della motivazione e quello del ricorso in Cassazione compaiono da soli.</div>'}
+function snBanner(p){if(p.phase!==PHASES[5]&&p.phase!==PHASES[6])return "";if(p.sn&&p.sn.dl)return "";var u=lastUd(p);
+ return u?'<div class="card" style="background:var(--warn-bg);color:var(--warn)"><b>Udienza del '+fmt(u.date)+'</b>: la sentenza è stata letta quel giorno?<button class="btn block" data-ap="sn:'+p.id+':'+u.date+'" style="margin-top:8px">Sì, calcola i termini</button></div>':""}
 function lead(){try{return +(localStorage.getItem(LKEY)||3)}catch(e){return 3}}
 function admOk(d){return d.type==="termine"&&!d.par&&ADM_RE.test(d.title)&&!ADM_NO.test(d.title)}
 function mkAdm(p,d){if(!d)return;var id="adm_"+d.id,ex=p.deadlines.filter(function(x){return x.id===id})[0];
@@ -605,7 +621,7 @@ function sentCalc(p,s){var r={};if(!s.dl)return r;var m=s.mod||MOTIV[0];
  if(s.tg2||s.tg)r.tg=+(s.tg2||s.tg);if(s.dec2||s.dec){r.dec=s.dec2||s.dec;r.why="decorrenza indicata da te"}
  if(r.dec&&r.tg)r.scad=addDaysS(p,r.dec,r.tg);return r}
 function sentHtml(p){var s=p.sn||{},m=s.mod||"",c=sentCalc(p,s),ded=m&&m!==MOTIV[0];
- var h='<h2>Sentenza</h2><form class="card" data-f="sn">'+inp("dl","Lettura del dispositivo",s.dl,"date")+sel("es","Esito",SES,s.es)+inp("pena","Pena o formula assolutoria",s.pena)+'<label>Motivazione</label><select name="mod" data-auto="1"><option value="">Contestuale (art. 544 c. 1)</option>'+MOTIV.slice(1).map(function(o){return '<option'+(m===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select>'
+ var h='<h2>Sentenza</h2>'+snBanner(p)+'<form class="card" data-f="sn">'+inp("dl","Lettura del dispositivo",s.dl,"date")+sel("es","Esito",SES,s.es)+inp("pena","Pena o formula assolutoria",s.pena)+'<label>Motivazione</label><select name="mod" data-auto="1"><option value="">Contestuale (art. 544 c. 1)</option>'+MOTIV.slice(1).map(function(o){return '<option'+(m===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select>'
   +(m===MOTIV[2]?inp("td","Termine indicato dal giudice (data, al massimo 90 giorni dalla lettura)",s.td,"date"):"")
   +(ded?inp("dm","Motivazione depositata il",s.dm,"date")+inp("ad","Avviso di deposito notificato il",s.ad,"date"):"")
   +inp("ip","Atto di appello (con i motivi) depositato il",s.ip,"date");
@@ -621,7 +637,7 @@ function sentHtml(p){var s=p.sn||{},m=s.mod||"",c=sentCalc(p,s),ded=m&&m!==MOTIV
 function appHtml(p){if(p.phase!==PHASES[7])return "";var a=p.ap||{},d=p.ad||{};
  var h=sentHtml(p).replace('<h2>Sentenza</h2>','<h2>Sentenza impugnata: termini di deposito e di appello</h2>')+'<h2>Appello</h2>'+(a.rup?'':'<div class="card" style="background:var(--warn-bg);color:var(--warn)"><b>Presenza in udienza:</b> in appello la trattazione è scritta, salvo richiesta di udienza partecipata entro 15 giorni dalla notifica della citazione (art. 598-bis c.p.p.). Ricordati di presentarla.</div>')+'<form class="card" data-f="ap">'+sel("imp","Impugnante",["Difesa","Pubblico ministero","Entrambi"],a.imp)+inp("da","Atto di appello depositato il",a.da,"date")+sel("mot","Motivi",["Contestuali all’atto","Con atto separato"],a.mot)+sel("rito","Rito",["Udienza pubblica","Camera di consiglio (rito cartolare)","Con discussione orale"],a.rito)+'<div class="row"><div class="grow">'+inp("ud","Udienza di appello",a.ud,"date")+'</div><div class="grow">'+inp("ut","Ora",a.ut,"time")+'</div></div>'+inp("coll","Sezione o collegio",a.coll)+inp("citn","Notifica del decreto di citazione (data)",a.citn,"date")+inp("rup","Richiesta di udienza partecipata presentata il",a.rup,"date")+inp("mn","Motivi nuovi depositati il",a.mn,"date")+inp("mr","Memoria di replica depositata il",a.mr,"date")+sel("ri","Rinnovazione dell’istruttoria",["Non richiesta","Richiesta","Disposta","Respinta"],a.ri)+sel("cb","Concordato sui motivi",["Non proposto","Proposto","Accolto","Rigettato"],a.cb)+'<button class="btn block">Salva appello</button><div class="sub" style="margin-top:8px">Con la data dell’udienza si creano i promemoria per motivi nuovi e memorie (15 giorni prima, art. 585 c. 4) e per la replica (5 giorni prima); con la notifica della citazione, quello per chiedere l’udienza partecipata (15 giorni, art. 598-bis). Il calcolo è prudenziale, a giorni liberi: verificalo nel caso concreto.</div></form>';
  var da={dl:d.dsa,mod:d.mod,td:d.td,dm:d.dma,ad:d.ad,tg2:d.tg2||d.tg,dec2:d.dec2||d.dec},cc=sentCalc(p,da),m=d.mod||"",ded=m&&m!==MOTIV[0];
- h+='<h2>Decisione di appello</h2><form class="card" data-f="ad">'+inp("dsa","Lettura del dispositivo",d.dsa,"date")+sel("es","Esito",["Conferma","Riforma","Inammissibilità","Altro"],d.es)+inp("disp","Dispositivo in sintesi",d.disp)+'<label>Motivazione</label><select name="mod" data-auto="1"><option value="">Contestuale (art. 544 c. 1)</option>'+MOTIV.slice(1).map(function(o){return '<option'+(m===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select>'
+ h+='<h2>Decisione di appello</h2>'+decBanner(p)+'<form class="card" data-f="ad">'+inp("dsa","Lettura del dispositivo",d.dsa,"date")+sel("es","Esito",["Conferma","Riforma","Inammissibilità","Altro"],d.es)+inp("disp","Dispositivo in sintesi",d.disp)+'<label>Motivazione</label><select name="mod" data-auto="1"><option value="">Contestuale (art. 544 c. 1)</option>'+MOTIV.slice(1).map(function(o){return '<option'+(m===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select>'
   +(m===MOTIV[2]?inp("td","Termine indicato dal giudice (data, al massimo 90 giorni dalla lettura)",d.td,"date"):"")
   +(ded?inp("dma","Motivazione depositata il",d.dma,"date")+inp("ad","Avviso di deposito notificato il",d.ad,"date"):"")
   +inp("ip","Ricorso per Cassazione (con i motivi) depositato il",d.ip,"date");
@@ -690,11 +706,12 @@ function render(){S.pr=false;
 function go(v,id){S.view=v;S.id=id||null;S.confirmDel=false;S.rv=null;S.editP=S.editD=S.editM=S.editU=S.editT=S.editR=S.editA=null;render();window.scrollTo(0,0);if(v==="cerca"){var qi=$("#q");if(qi)qi.focus()}}
 
 document.addEventListener("click",function(ev){
- var t=ev.target.closest("[data-go],[data-open],[data-done],[data-deld],[data-ask],[data-cancel],[data-del],[data-copen],[data-newp],[data-nclient],[data-cedit],[data-cdel],[data-delm],[data-bk],[data-pedit],[data-dedit],[data-medit],[data-xcancel],[data-ph],[data-delt],[data-uedit],[data-delu],[data-delp],[data-delmag],[data-tedit],[data-redit],[data-sy],[data-pr],[data-aedit],[data-dela],[data-undo],[data-rv],[data-rvc],[data-old]");if(!t)return;
+ var t=ev.target.closest("[data-go],[data-open],[data-done],[data-deld],[data-ask],[data-cancel],[data-del],[data-copen],[data-newp],[data-nclient],[data-cedit],[data-cdel],[data-delm],[data-bk],[data-pedit],[data-dedit],[data-medit],[data-xcancel],[data-ph],[data-delt],[data-uedit],[data-delu],[data-delp],[data-delmag],[data-tedit],[data-redit],[data-sy],[data-pr],[data-aedit],[data-dela],[data-undo],[data-rv],[data-rvc],[data-old],[data-ap]");if(!t)return;
  var d=t.dataset;if(d.undo){doUndo();return}if(["deld","delm","delt","delp","delu","dela","delmag","del","cdel"].some(function(k){return d[k]})){UNDO={db:JSON.stringify(DB),cl:JSON.stringify(CL),mag:JSON.stringify(MAG)};showUndo()}
  if(d.done){ev.stopPropagation();var a=d.done.split(":"),p=get(a[0]);p.deadlines.forEach(function(x){if(x.id===a[1])x.done=!x.done});save();render();return}
  if(d.deld){var b=d.deld.split(":"),q=get(b[0]);q.deadlines=q.deadlines.filter(function(x){return x.id!==b[1]&&x.par!==b[1]});save();render();return}
  if(d.go){go(d.go);return}
+ if(d.ap){var ap=d.ap.split(":"),q=get(ap[1]);if(q){if(ap[0]==="ad")applyAd(q,Object.assign({},q.ad||{},{dsa:ap[2]}));else applySn(q,Object.assign({},q.sn||{},{dl:ap[2]}));save();flashSaved()}render();return}
  if(d.old){S.old=!S.old;render();return}
  if(d.rv){S.rv=S.rv===d.rv?null:d.rv;render();return}
  if(d.rvc){S.rv=null;render();return}
@@ -743,16 +760,8 @@ document.addEventListener("submit",function(ev){
  if(k==="ap"){p.ap=v;syncDl(p,sid(p,"au"),v.ud,"Udienza di appello"+(v.coll?" – "+v.coll:""),"udienza",v.ut);
   syncDl(p,sid(p,"am"),v.ud?addDays(v.ud,-16):"","Motivi nuovi e memorie: ultimo giorno utile (15 giorni liberi prima, art. 585 c. 4 c.p.p.)","termine");syncDl(p,sid(p,"ar"),v.ud?addDays(v.ud,-6):"","Appello: memoria di replica, ultimo giorno utile (5 giorni liberi prima)","termine");syncDl(p,sid(p,"apc"),v.citn?addDaysS(p,v.citn,15):"","Richiesta di udienza partecipata (15 gg dalla notifica della citazione, art. 598-bis)","termine");syncDl(p,sid(p,"apv"),v.citn?addDays(addDaysS(p,v.citn,15),-5):"","Preavviso: tra 5 giorni scade la richiesta di udienza partecipata in appello","termine");
   var b1=p.deadlines.filter(function(x){return x.id===sid(p,"am")})[0];if(b1)b1.done=!!v.mn;var b4=p.deadlines.filter(function(x){return x.id===sid(p,"ar")})[0];if(b4)b4.done=!!v.mr;var b5=p.deadlines.filter(function(x){return x.id===sid(p,"apc")})[0];if(b5)b5.done=!!v.rup;var b6=p.deadlines.filter(function(x){return x.id===sid(p,"apv")})[0];if(b6)b6.done=!!v.rup}
- if(k==="ad"){p.ad=v;var ca=sentCalc(p,{dl:v.dsa,mod:v.mod,td:v.td,dm:v.dma,ad:v.ad,tg2:v.tg2,dec2:v.dec2});
-  syncDl(p,sid(p,"atd"),ca.td||"","Termine per il deposito della motivazione (appello: "+(ca.tdWhy||"")+")","termine");
-  var b2=p.deadlines.filter(function(x){return x.id===sid(p,"atd")})[0];if(b2)b2.done=!!v.dma;
-  syncDl(p,sid(p,"aig"),ca.scad||"","Termine per ricorrere in Cassazione: atto con i motivi ("+ca.tg+" gg)","termine");
-  var b3=p.deadlines.filter(function(x){return x.id===sid(p,"aig")})[0];if(b3)b3.done=!!v.ip}
- if(k==="sn"){p.sn=v;var cs=sentCalc(p,v);
-  syncDl(p,sid(p,"td"),cs.td||"","Termine per il deposito della motivazione ("+(cs.tdWhy||"")+")","termine");
-  var a1=p.deadlines.filter(function(x){return x.id===sid(p,"td")})[0];if(a1)a1.done=!!v.dm;
-  syncDl(p,sid(p,"ig"),cs.scad||"","Termine per l’appello: atto con i motivi ("+cs.tg+" gg)","termine");
-  var a2=p.deadlines.filter(function(x){return x.id===sid(p,"ig")})[0];if(a2)a2.done=!!v.ip}
+ if(k==="ad"){applyAd(p,v)}
+ if(k==="sn"){applySn(p,v)}
  if(k==="ud"){p.udz=p.udz||[];var u=v.uid&&p.udz.filter(function(x){return x.id===v.uid})[0];if(!u){u={id:uid(),nid:uid()};p.udz.push(u)}
   u.date=v.date;u.att=v.att;u.mot=v.mot;u.next=v.next;u.ntm=v.ntm;u.nt=v.nt;
   syncDl(p,u.nid,v.next,"Udienza di rinvio"+(v.mot?" – "+v.mot.toLowerCase():""),"udienza",v.ntm);
