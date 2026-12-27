@@ -96,8 +96,8 @@ nav svg{display:block;margin:0 auto 2px}
 <script>
 (function(){
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(function(){});
-var KEY="pratichePenali.v1";var CKEY="pratichePenali.clients.v1";var DKEY="pratichePenali.dirty";var LKEY="pratichePenali.lead";var MKEY="pratichePenali.mag.v1";var SYKEY="pratichePenali.sync";var SY={},pushT=null,pushing=false,again=false,pulling=false;var UNDO=null,undoT=null,SILENT=false,asT=null,flashT=null,ebT=null;var SAVEBTN=/<button class="btn block"(?: style="[^"]*")?>Salva[^<]*<\/button>/g;
-var ADM_RE=/opposizione|lista testi|motivi nuovi|memoria|impugnare|ricorrere|riesame|415-bis|richiesta di|udienza partecipata|trattazione orale/i,ADM_NO=/^(Preavviso|Promemoria|PM:|Scadenza delle|Termine per il deposito della motivazione)/;
+var KEY="pratichePenali.v1";var CKEY="pratichePenali.clients.v1";var DKEY="pratichePenali.dirty";var LKEY="pratichePenali.lead";var MKEY="pratichePenali.mag.v1";var SYKEY="pratichePenali.sync";var BASEKEY="pratichePenali.base",MC=0;var SY={},pushT=null,pushing=false,again=false,pulling=false;var UNDO=null,undoT=null,TYPING=false,SILENT=false,asT=null,flashT=null,ebT=null;var SAVEBTN=/<button class="btn block"(?: style="[^"]*")?>Salva[^<]*<\/button>/g;
+var ADM_RE=/opposizione|lista testi|motivi nuovi|memoria|impugnare|ricorrere|riesame|415-bis|richiesta di|udienza partecipata|trattazione orale|per l’appello/i,ADM_NO=/^(Preavviso|Promemoria|PM:|Scadenza delle|Termine per il deposito della motivazione)/;
 var $=function(s){return document.querySelector(s)};
 var app=$("#app");
 var S={view:"agenda",id:null,q:"",cq:"",cid:null,eid:null,confirmDel:false};
@@ -123,7 +123,7 @@ function seed(){return [
  notes:[{d:off(-12),t:"Motivi depositati. Valutare concordato sui motivi."}],fee:{total:3500,pay:[{d:off(-90),a:1200},{d:off(-30),a:1200}]}}
 ]}
 
-var DB=load();var CL=loadC();var MAG=loadM();SY=loadSY();DB.forEach(function(p){if(p.judge&&!p.fj&&!isInd(p)){p.fj={};p.fj[p.phase]=p.judge}if(p.authority&&!p.authf&&!isInd(p)){p.authf={};p.authf[p.phase]=p.authority;p.authority=""}if(p.fx)Object.keys(p.fx).forEach(function(ph){if(p.fx[ph]&&p.fx[ph].ruolo){p.rgf=p.rgf||{};if(!p.rgf[ph])p.rgf[ph]=p.fx[ph].ruolo}})});DB.forEach(function(p){p.deadlines.slice().forEach(function(d){mkAdm(p,d)})});save(1);
+var DB=load();var CL=loadC();var MAG=loadM();SY=loadSY();DB.forEach(function(p){if(p.judge&&!p.fj&&!isInd(p)){p.fj={};p.fj[p.phase]=p.judge}if(!p.a415&&p.sx){var o415=[1,4].map(function(i){return (p.sx[SBL[i]]||{}).a415}).filter(Boolean)[0];if(o415)p.a415={dn:o415}}if(p.authority&&!p.authf&&!isInd(p)){p.authf={};p.authf[p.phase]=p.authority;p.authority=""}if(p.fx)Object.keys(p.fx).forEach(function(ph){if(p.fx[ph]&&p.fx[ph].ruolo){p.rgf=p.rgf||{};if(!p.rgf[ph])p.rgf[ph]=p.fx[ph].ruolo}})});DB.forEach(function(p){p.deadlines.slice().forEach(function(d){mkAdm(p,d)})});save(1);
 var PERS=null;try{navigator.storage.persist().then(function(r){PERS=r;render()}).catch(function(){})}catch(e){}
 function load(){try{var r=localStorage.getItem(KEY);if(r){var p=JSON.parse(r);if(Array.isArray(p))return p}}catch(e){}return seed()}
 function save(q){try{localStorage.setItem(KEY,JSON.stringify(DB));localStorage.setItem(CKEY,JSON.stringify(CL));localStorage.setItem(MKEY,JSON.stringify(MAG));if(!q)localStorage.setItem(DKEY,String(+(localStorage.getItem(DKEY)||0)+1))}catch(e){}if(!q)pushSoon()}
@@ -137,16 +137,16 @@ function whenBox(d){var n=days(d),c=n<=1?"bad":n<=3?"warn":"";var l=n<0?"scaduto
  var dt=new Date(d+"T12:00:00");return '<div class="when '+c+'"><b>'+dt.getDate()+'</b>'+dt.toLocaleDateString("it-IT",{month:"short"})+'<br>'+l+'</div>'}
 
 function agenda(){
- var all=[];DB.forEach(function(p){p.deadlines.forEach(function(d){if(!ed(p,d)&&!(d.type==="udienza"&&d.date<today()))all.push({p:p,d:d})})});
+ var all=[],nOld=0;DB.forEach(function(p){p.deadlines.forEach(function(d){if(!ed(p,d)){if(days(d.date)<0){nOld++;if(!S.old)return}all.push({p:p,d:d})}})});
  all.sort(function(a,b){return (a.d.date+a.d.time).localeCompare(b.d.date+b.d.time)});
  var g=[["Scadute",function(n){return n<0},"bad"],["Oggi e domani",function(n){return n>=0&&n<=1}],["Entro 7 giorni",function(n){return n>=2&&n<=7}],["Più avanti",function(n){return n>7}]];
- var h='<h1>Scadenze</h1>'+remoteCard()+udBox()+bkNotice();
+ var h='<h1>Scadenze</h1>'+syncNoteCard()+remoteCard()+udBox()+bkNotice();
  if(!all.length)h+='<div class="empty">Nessuna scadenza aperta.<br>Aggiungile dalla scheda di una pratica.</div>';
  g.forEach(function(x){var it=all.filter(function(r){return x[1](days(r.d.date))});if(!it.length)return;
   h+='<div class="grp '+(x[2]||"")+'">'+x[0]+'</div>';
   it.forEach(function(r){h+='<div class="item" data-open="'+r.p.id+'">'+whenBox(r.d.date)+'<div class="grow"><div class="t"><span class="chip '+r.d.type+'">'+r.d.type+'</span> '+esc(r.d.title)+'</div><div class="sub">'+esc(cname(r.p))+' · '+esc(authD(r.p,r.d))+(r.d.time?' · ore '+esc(r.d.time):'')+'</div></div><button class="chk" data-done="'+r.p.id+':'+r.d.id+'" aria-label="Segna come fatta">&nbsp;</button></div>'});
  });
- return h+prefCard()+backupCard()+'<p class="fine">I dati restano su questo dispositivo. Usa sigle o codici al posto dei nomi completi.</p>';
+ return h+(nOld?'<div style="margin:14px 0 0"><button class="btn ghost" data-old="1" style="padding:4px 0;font-size:14px">'+(S.old?'Nascondi le scadute':'Mostra le '+nOld+(nOld===1?' scaduta':' scadute')+' non chiuse')+'</button></div>':'')+prefCard()+backupCard()+'<p class="fine">I dati restano su questo dispositivo. Usa sigle o codici al posto dei nomi completi.</p>';
 }
 
 function list(){
@@ -162,8 +162,8 @@ function list(){
 function detail(){
  var p=get(S.id);if(!p){S.view="list";return list()}
  var h='<button class="btn ghost back" data-go="list">‹ Pratiche</button><h1>'+esc(cname(p))+'</h1>'+stepper(p);
- h+=S.editP===p.id?pform(p):'<div class="card"><dl class="kv" style="margin:0"><dt>Cliente</dt><dd><button class="btn ghost" data-copen="'+p.cid+'" style="padding:0">'+esc(cname(p))+'</button></dd><dt>Qualità</dt><dd>'+esc(qualOf(p))+'</dd><dt>'+rgLbl(p)+'</dt><dd>'+esc(p.rg||"—")+'</dd><dt>Autorità</dt><dd>'+esc(authOf(p)||"—")+'</dd>'+'<dt>PM</dt><dd>'+esc(pmOf(p)||"—")+'</dd>'+'<dt>'+judgeLbl(p.phase)+'</dt><dd>'+esc((isInd(p)?p.gip||p.judge:jOf(p))||"—")+'</dd>'+'<dt>'+rgPh(p)+'</dt><dd>'+esc(rgOf(p)||"—")+'</dd>'+''+(aHist(p)?'<dt>Uffici</dt><dd>'+aHist(p)+'</dd>':'')+(rgHist(p)?'<dt>Numeri RG</dt><dd>'+rgHist(p)+'</dd>':'')+(jHist(p)?'<dt>Magistrati</dt><dd>'+jHist(p)+'</dd>':'')+'<dt>Fase</dt><dd><select data-phase="'+p.id+'" style="margin:0">'+phaseOpts(p.phase)+'</select></dd><dt>Imputazione</dt><dd>'+esc(p.charge||"—")+'</dd>'+(p.nosf?'<dt>Sosp. feriale</dt><dd>Non applicata</dd>':'')+'</dl><button class="btn ghost" data-pedit="'+p.id+'" style="padding:10px 0 0">Modifica dati</button></div>';
- h+=udienzeBlock(p);h+=jForm(p);h+=partiBlock(p);h+=phaseBlock(p);h+=dibBlock(p);h+=fxBlock(p);h+=conclHtml(p);h+=pcBlock(p);h+=danniBlock(p);h+=archDpc(p);h+=appHtml(p);h+=casHtml(p);
+ h+=S.editP===p.id?pform(p):'<div class="card"><dl class="kv" style="margin:0"><dt>Cliente</dt><dd><button class="btn ghost" data-copen="'+p.cid+'" style="padding:0">'+esc(cname(p))+'</button></dd><dt>Qualità</dt><dd>'+esc(qualOf(p))+'</dd><dt>'+rgLbl(p)+'</dt><dd>'+esc(p.rg||"—")+'</dd><dt>Autorità</dt><dd>'+esc(authOf(p)||"—")+'</dd>'+'<dt>PM</dt><dd>'+esc(pmOf(p)||"—")+'</dd>'+'<dt>'+judgeLbl(p.phase)+'</dt><dd>'+esc((isInd(p)?p.gip||p.judge:jOf(p))||"—")+'</dd>'+'<dt>'+rgPh(p)+'</dt><dd>'+esc(rgOf(p)||"—")+'</dd>'+''+(aHist(p)?'<dt>Uffici</dt><dd>'+aHist(p)+'</dd>':'')+(rgHist(p)?'<dt>Numeri RG</dt><dd>'+rgHist(p)+'</dd>':'')+(jHist(p)?'<dt>Magistrati</dt><dd>'+jHist(p)+'</dd>':'')+rtRow(p)+'<dt>Fase</dt><dd><select data-phase="'+p.id+'" style="margin:0">'+phaseOpts(p.phase)+'</select></dd><dt>Imputazione</dt><dd>'+esc(p.charge||"—")+'</dd>'+(p.nosf?'<dt>Sosp. feriale</dt><dd>Non applicata</dd>':'')+'</dl><button class="btn ghost" data-pedit="'+p.id+'" style="padding:10px 0 0">Modifica dati</button></div>';
+ h+=udienzeBlock(p);h+=jForm(p);h+=partiBlock(p);h+=phaseBlock(p);h+=dibBlock(p);h+=fxBlock(p);h+=ritoBlock(p);h+=conclHtml(p);h+=pcBlock(p);h+=danniBlock(p);h+=archDpc(p);h+=appHtml(p);h+=casHtml(p);
  h+='<h2>Termini e adempimenti</h2>';
  var ds=p.deadlines.filter(function(d){return d.type!=="udienza"}).sort(function(a,b){return (ed(p,a)-ed(p,b))||a.date.localeCompare(b.date)});
  if(!ds.length)h+='<div class="sub" style="margin-bottom:8px">Nessuna scadenza inserita.</div>';
@@ -199,10 +199,10 @@ function isInd(p){return p.phase==="Indagini preliminari"||p.phase==="Richiesta 
 function rgLbl(p){return "RGNR"}
 function judgeLbl(ph){return {"Indagini preliminari":"GIP","Richiesta di archiviazione":"GIP","Decreto penale di condanna":"GIP","Udienza preliminare":"GUP","Primo grado – monocratico":"Giudice monocratico","Primo grado – collegiale":"Presidente","Appello":"Presidente","Cassazione":"Presidente"}[ph]||"Giudice"}
 var DIBF=[["dec","Decreto che dispone il giudizio o citazione (data)","d"]];
-var FX={"Udienza preliminare":[["rito","Rito","s",["Ordinario","Abbreviato","Abbreviato condizionato","Patteggiamento"]],["rinvio","Richiesta di rinvio a giudizio (data)","d"]],
+var FX={"Udienza preliminare":[["rinvio","Richiesta di rinvio a giudizio (data)","d"]],
 "Udienza predibattimentale":[["cit","Decreto di citazione diretta (data)","d"],["riti","Riti alternativi richiesti","t"]],
 "Primo grado – monocratico":DIBF,"Primo grado – collegiale":DIBF,
-"Appello":[["imp","Sentenza impugnata (data)","d"],["dep","Deposito delle motivazioni (data)","d"]],
+
 "Cassazione":[["imp","Sentenza impugnata (data)","d"]]};
 function fxBlock(p){
  var sp=FX[p.phase];if(!sp)return "";var v=(p.fx||{})[p.phase]||{};
@@ -217,7 +217,7 @@ function phaseBlock(p){
  if(p.phase!=="Indagini preliminari")return "";
  var h="",c=p.ctu||{};
  h+=pmgipForm(p);
- h+=sbBlock(p);
+ h+=durBlock(p);h+=a415Block(p);h+=sbBlock(p);
  h+='<h2>Consulenza tecnica (CTU)</h2><form class="card" data-f="ctu"><label>Consulente nominato</label><input name="nome" value="'+esc(c.nome||"")+'" placeholder="Nominativo"><div class="row"><div class="grow"><label>Giuramento</label><input name="giur" type="date" value="'+esc(c.giur||"")+'"></div><div class="grow"><label>Deposito relazione</label><input name="dep" type="date" value="'+esc(c.dep||"")+'"></div></div><button class="btn block">Salva CTU</button><div class="sub" style="margin-top:8px">Le due date entrano in automatico tra le scadenze.</div></form>';
  if(isPO(p))return h;var a=p.arr||{};
  h+='<h2>Arresto o fermo</h2><form class="card" data-f="arr"><label>Tipo</label><select name="tipo">'+["Arresto in flagranza","Fermo"].map(function(x){return '<option'+(a.tipo===x?' selected':'')+'>'+x+'</option>'}).join("")+'</select><div class="row"><div class="grow">'+inp("date","Data",a.date,"date")+'</div><div class="grow">'+inp("time","Ora esatta",a.time,"time")+'</div></div><div class="row"><div class="grow">'+inp("ud","Udienza di convalida: data",a.ud,"date")+'</div><div class="grow">'+inp("ut","Ora",a.ut,"time")+'</div></div><button class="btn block">Salva e crea i promemoria</button><div class="sub" style="margin-top:8px">Promemoria a ore dall’arresto: 24 h messa a disposizione del PM, 48 h richiesta di convalida al GIP, 96 h limite massimo per l’ordinanza. Indica sempre l’ora esatta e verifica la decorrenza nel caso concreto.</div></form>';
@@ -263,10 +263,34 @@ function loadSY(){try{return JSON.parse(localStorage.getItem(SYKEY))||{}}catch(e
 function saveSY(){try{localStorage.setItem(SYKEY,JSON.stringify(SY))}catch(e){}}
 function syncOn(){return !!(SY.token&&SY.pass&&SY.gist&&SY.salt)}
 function pushSoon(){if(!syncOn())return;clearTimeout(pushT);pushT=setTimeout(pushNow,4000)}
-function pushNow(){if(!syncOn())return Promise.resolve();if(pushing){again=true;return Promise.resolve()}pushing=true;again=false;var at=new Date().toISOString();
- return encB(backupData(),SY.pass,SY.salt,at).then(function(w){return gh("PATCH","/gists/"+SY.gist,{files:{"pratiche.enc.json":{content:w}}})}).then(function(){SY.last=at;SY.err="";saveSY();mark()}).catch(function(e){SY.err=errT(e);saveSY()}).then(function(){pushing=false;if(again)pushNow()})}
-function pullCheck(){if(!syncOn()||pulling||pushing||S.remote)return;pulling=true;
- gh("GET","/gists/"+SY.gist).then(function(g){var f=g.files&&g.files["pratiche.enc.json"];if(!f)throw new Error("404");return f.truncated?fetch(f.raw_url).then(function(r){return r.text()}):f.content}).then(function(w){var at=JSON.parse(w).at||"";pulling=false;if(at&&SY.last&&at>SY.last)return decB(w,SY.pass).then(function(txt){S.remote={w:w,at:at,o:JSON.parse(txt)};render()})}).catch(function(){pulling=false})}
+function isObj(x){return x&&typeof x==="object"&&!Array.isArray(x)}
+function eqJ(a,b){return JSON.stringify(a)===JSON.stringify(b)}
+function isIdArr(a){return Array.isArray(a)&&a.every(function(x){return x&&typeof x==="object"&&x.id})}
+function mapId(a){var o={};(Array.isArray(a)?a:[]).forEach(function(x){if(x&&x.id)o[x.id]=x});return o}
+function merge3(b,l,r){
+ if(eqJ(l,r))return l;if(eqJ(b,l))return r;if(eqJ(b,r))return l;
+ if(isObj(l)&&isObj(r)){var bb=isObj(b)?b:{},o={},ks={};Object.keys(l).concat(Object.keys(r)).forEach(function(k){ks[k]=1});
+  Object.keys(ks).forEach(function(k){
+   if(!(k in r)){if(k in bb&&eqJ(bb[k],l[k]))return;o[k]=l[k]}
+   else if(!(k in l)){if(k in bb&&eqJ(bb[k],r[k]))return;o[k]=r[k]}
+   else o[k]=merge3(bb[k],l[k],r[k])});return o}
+ if(isIdArr(l)&&isIdArr(r)){var B=mapId(b),R=mapId(r),out=[],seen={};
+  l.forEach(function(x){seen[x.id]=1;var y=R[x.id],bx=B[x.id];if(y)out.push(merge3(bx,x,y));else if(bx&&eqJ(bx,x)){}else out.push(x)});
+  r.forEach(function(y){if(seen[y.id])return;var bx=B[y.id];if(bx&&eqJ(bx,y)){}else out.push(y)});return out}
+ MC++;return l}
+function baseSnap(){return JSON.stringify({practices:DB,clients:CL,mag:MAG})}
+function loadBase(){try{return JSON.parse(localStorage.getItem(BASEKEY))||{}}catch(e){return {}}}
+function fetchRemote(){return gh("GET","/gists/"+SY.gist).then(function(g){var f=g.files&&g.files["pratiche.enc.json"];if(!f)throw new Error("404");return f.truncated?fetch(f.raw_url).then(function(r){return r.text()}):f.content}).then(function(w){var at=JSON.parse(w).at||"";return decB(w,SY.pass).then(function(txt){return {w:w,at:at,o:JSON.parse(txt)}})})}
+function applyMerge(rem){var b=loadBase();MC=0;
+ var m=merge3({practices:b.practices||[],clients:b.clients||[],mag:b.mag||[]},{practices:DB,clients:CL,mag:MAG},{practices:rem.o.practices||[],clients:rem.o.clients||[],mag:rem.o.magistrati||[]});
+ DB=m.practices;CL=m.clients;MAG=m.mag;save(1);
+ S.syncNote="Ho unito le modifiche fatte su un altro dispositivo con le tue."+(MC?" Su "+MC+(MC===1?" dato modificato":" dati modificati")+" da entrambe le parti ho tenuto la versione di questo dispositivo.":"");
+ SY.last=rem.at;saveSY()}
+function syncNoteCard(){return S.syncNote?'<div class="card" style="background:var(--warn-bg);color:var(--warn)">'+esc(S.syncNote)+'<button class="btn ghost block" data-sy="okn">Ho capito</button></div>':""}
+function pushNow(){if(!syncOn())return Promise.resolve();if(pushing){again=true;return Promise.resolve()}pushing=true;again=false;var at=new Date().toISOString(),snap="";
+ return fetchRemote().then(function(rem){if(rem.at&&SY.last&&rem.at>SY.last)applyMerge(rem)}).then(function(){snap=baseSnap();return encB(backupData(),SY.pass,SY.salt,at)}).then(function(w){return gh("PATCH","/gists/"+SY.gist,{files:{"pratiche.enc.json":{content:w}}})}).then(function(){SY.last=at;SY.err="";saveSY();try{localStorage.setItem(BASEKEY,snap)}catch(e){}mark();if(S.syncNote&&S.view==="agenda")render()}).catch(function(e){SY.err=errT(e);saveSY()}).then(function(){pushing=false;if(again)pushNow()})}
+function pullCheck(){if(!syncOn()||pulling||pushing)return;pulling=true;
+ fetchRemote().then(function(rem){pulling=false;if(rem.at&&SY.last&&rem.at>SY.last){applyMerge(rem);pushSoon();render()}}).catch(function(){pulling=false})}
 function remoteCard(){if(!S.remote)return "";var o=S.remote.o;return '<div class="card" style="background:var(--warn-bg);color:var(--warn)"><b>Online c’è una versione più recente</b> ('+new Date(S.remote.at).toLocaleString("it-IT")+', '+o.clients.length+' clienti, '+o.practices.length+' pratiche). Vuoi usarla?<button class="btn block" data-sy="usa" style="margin-top:8px">Usa la versione online</button><button class="btn ghost block" data-sy="tengo">Tengo questa</button></div>'}
 function syBox(){if(syncOn())return '<div class="card" style="background:var(--bg);margin-bottom:12px"><b>Salvataggio automatico online: attivo</b>'+(SY.err?'<div class="sub" style="color:var(--bad)">Ultimo tentativo non riuscito ('+esc(SY.err)+'): riprovo da solo.</div>':(SY.last?'<div class="sub">Ultimo invio: '+new Date(SY.last).toLocaleString("it-IT")+'</div>':''))+'<button class="btn ghost" data-go="sync" style="padding:6px 0 0">Gestisci</button></div>';
  return '<button class="btn block" data-go="sync" style="padding:16px;font-size:18px;margin-bottom:6px">Attiva il salvataggio automatico online</button><div class="sub" style="margin-bottom:16px">Consigliato: i dati si copiano online da soli, cifrati, e si recuperano con un tocco.</div>'}
@@ -277,20 +301,21 @@ function syncView(){var h='<button class="btn ghost back" data-go="agenda">‹ I
  if(S.msg)h+='<div style="margin-top:12px;font-weight:600">'+esc(S.msg)+'</div>';
  return h}
 function syAct(a){var tk=$("#sytk"),pw=$("#sypw");if(tk)S.sytk=tk.value.trim();if(pw)S.sypw=pw.value;
+ if(a==="okn"){S.syncNote="";render();return}
  if(a==="off"){SY={};saveSY();S.msg="Salvataggio automatico disattivato. La copia online resta nel tuo GitHub.";render();return}
  if(a==="now"){S.msg="Invio in corso…";render();pushNow().then(function(){S.msg=SY.err?"Non riesco a inviare: "+SY.err:"Dati inviati online.";render()});return}
  if(a==="usa"&&S.remote){DB=S.remote.o.practices;CL=S.remote.o.clients;if(Array.isArray(S.remote.o.magistrati))MAG=S.remote.o.magistrati;SY.last=S.remote.at;saveSY();save(1);S.remote=null;render();return}
  if(a==="tengo"&&S.remote){SY.last=S.remote.at;saveSY();S.remote=null;pushSoon();render();return}
  var token=S.sytk,pass=S.sypw;if(!token||token.length<20){S.msg="Incolla il codice preso da GitHub.";render();return}if(!pass||pass.length<6){S.msg="Scegli una password di almeno 6 caratteri.";render();return}
  if(a==="new"){S.msg="Attivo…";render();var salt=bufb64(crypto.getRandomValues(new Uint8Array(16))),at=new Date().toISOString();
-  encB(backupData(),pass,salt,at).then(function(w){return gh("POST","/gists",{description:"pratiche-penali-backup",public:false,files:{"pratiche.enc.json":{content:w}}},token)}).then(function(g){SY={token:token,pass:pass,salt:salt,gist:g.id,last:at,err:""};saveSY();mark();S.sytk=S.sypw="";S.msg="Attivato! Da ora i dati si salvano online da soli.";render()}).catch(function(e){S.msg="Non riesco ad attivare: "+errT(e)+".";render()});return}
+  encB(backupData(),pass,salt,at).then(function(w){return gh("POST","/gists",{description:"pratiche-penali-backup",public:false,files:{"pratiche.enc.json":{content:w}}},token)}).then(function(g){SY={token:token,pass:pass,salt:salt,gist:g.id,last:at,err:""};saveSY();try{localStorage.setItem(BASEKEY,baseSnap())}catch(e){}mark();S.sytk=S.sypw="";S.msg="Attivato! Da ora i dati si salvano online da soli.";render()}).catch(function(e){S.msg="Non riesco ad attivare: "+errT(e)+".";render()});return}
  if(a==="restore"){S.msg="Cerco la tua copia…";render();
   gh("GET","/gists?per_page=100",null,token).then(function(l){var g=l.filter(function(x){return x.description==="pratiche-penali-backup"&&x.files&&x.files["pratiche.enc.json"]})[0];if(!g)throw new Error("copia online non trovata");return gh("GET","/gists/"+g.id,null,token)}).then(function(g){var f=g.files["pratiche.enc.json"];return (f.truncated?fetch(f.raw_url).then(function(r){return r.text()}):Promise.resolve(f.content)).then(function(w){return decB(w,pass).then(function(txt){var o=JSON.parse(txt),wr=JSON.parse(w);S.pend={practices:o.practices,clients:o.clients,mag:Array.isArray(o.magistrati)?o.magistrati:null};S.pendSY={token:token,pass:pass,salt:wr.salt,gist:g.id,last:wr.at,err:""};S.msg="";render()})})}).catch(function(e){S.msg=/OperationError/.test(String(e&&e.name))?"Password errata.":"Non riesco a recuperare: "+errT(e)+".";render()})}}
 function backupData(){return JSON.stringify({v:1,at:new Date().toISOString(),practices:DB,clients:CL,magistrati:MAG})}
 function copyB(){var ok=function(){try{localStorage.setItem(BK,today());localStorage.setItem(DKEY,"0")}catch(e){}S.msg="Backup copiato. Incollalo in Note o in un messaggio a te stesso e conservalo.";render()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(backupText()).then(ok).catch(function(){S.msg="Copia non riuscita: usa Esporta backup.";render()});else{S.msg="Copia non disponibile: usa Esporta backup.";render()}}
 function parseBackup(txt){try{txt=String(txt||"");var js=null,m=txt.replace(/\s+/g,"").match(/BACKUP-PRATICHE-\d{4}-\d{2}-\d{2}([A-Za-z0-9+\/=]+)/);
- if(m)js=unb64(m[1]);else{var a=txt.indexOf("{"),b=txt.lastIndexOf("}");if(a>=0&&b>a)js=txt.slice(a,b+1)}
+ if(m)js=unb64(m[1]);else{var m2=txt.replace(/\s+/g,"").match(/eyJ[A-Za-z0-9+\/=]{100,}/);if(m2)js=unb64(m2[0]);else{var a=txt.indexOf("{"),b=txt.lastIndexOf("}");if(a>=0&&b>a)js=txt.slice(a,b+1)}}
  var o=JSON.parse(js);if(!o||!Array.isArray(o.practices)||!Array.isArray(o.clients)||!o.practices.every(function(p){return p&&p.id&&Array.isArray(p.deadlines)}))throw 0;
  S.pend={practices:o.practices,clients:o.clients,mag:Array.isArray(o.magistrati)?o.magistrati:null};S.msg=""}catch(e){S.pend=null;S.msg="Non trovo una copia valida negli appunti. Apri la nota, tocca Seleziona tutto, poi Copia, e riprova."}render()}
 function exportB(){
@@ -377,11 +402,11 @@ function pcBlock(p){var q=p.qual||(gc(p.cid)||{}).ruolo;if(q!=="Persona offesa"|
  return '<h2>Parte civile</h2><form class="card" data-f="pcs">'+inp("pc","Costituzione di parte civile (data)",p.pcDate,"date")+'<button class="btn block">Salva</button><div class="sub" style="margin-top:8px">Con la data di costituzione il cliente passa da persona offesa a parte civile.</div></form>'}
 function tform(p,x){return '<form class="card" data-f="te">'+EN+'<input type="hidden" name="tid" value="'+x.id+'">'+inp("nome","Testimone",x.nome,"text",1)+'<label>Lista</label><select name="per">'+["Lista difesa","Lista PM","Lista parte civile"].map(function(o){return '<option'+(x.per===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select>'+CANC+'</form>'}
 function rform(p,x){return '<form class="card" data-f="re">'+EN+'<input type="hidden" name="rid" value="'+x.id+'">'+inp("ogg","Oggetto",x.ogg,"text",1)+inp("dp","Data del provvedimento",x.dp,"date")+'<label>Tipo</label><select name="tipo">'+PTIPI.map(function(o){return '<option'+(x.tipo===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select><label>Richiesta da</label><select name="da">'+["Richiesta dalla difesa","Richiesta dal PM","Richiesta dalla parte civile"].map(function(o){return '<option'+(x.da===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select>'+CANC+'</form>'}
-var AUTO=["pa","jf","pm","ctu","arr","mg","mr","sbx","dib","sn","ap","ad","cs","cd","cc","pcs","dn","fx","pe","de","me","te","re"];
+var AUTO=["du","ab","rt","pa","jf","pm","ctu","arr","mg","mr","sbx","dib","sn","ap","ad","cs","cd","cc","pcs","dn","fx","pe","de","me","te","re"];
 function autoOK(f){var k=f.dataset&&f.dataset.f;if(!k)return false;if(AUTO.indexOf(k)>-1)return true;if(k==="ud")return !!(f.elements&&f.elements.uid&&f.elements.uid.value);if(k==="ncl")return !!S.eid;return false}
 function flashSaved(){var e=$("#toast");if(!e)return;e.classList.add("on");clearTimeout(flashT);flashT=setTimeout(function(){e.classList.remove("on")},1100)}
-function autoSave(f){if(f.checkValidity&&!f.checkValidity())return;var bad=false;[].forEach.call(f.elements||[],function(e){if(e.value==="__new__"){var n=f.elements[e.name+"_new"];if(!n||!n.value.trim())bad=true}});if(bad)return;
- SILENT=true;try{f.dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))}catch(e){}SILENT=false;S.pr=true;flashSaved()}
+function autoSave(f,typing){if(f.checkValidity&&!f.checkValidity())return;var bad=false;[].forEach.call(f.elements||[],function(e){if(e.value==="__new__"){var n=f.elements[e.name+"_new"];if(!n||!n.value.trim())bad=true}});if(bad)return;
+ SILENT=true;TYPING=!!typing;try{f.dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))}catch(e){}SILENT=false;TYPING=false;S.pr=true;flashSaved()}
 function udienze(p){return p.deadlines.filter(function(d){return d.type==="udienza"}).sort(function(a,b){return (a.date+(a.time||"")).localeCompare(b.date+(b.time||""))})}
 function udzLine(p){var u=udienze(p);if(!u.length)return "";var nx=u.filter(function(d){return !d.done&&d.date>=today()})[0];return '<div class="sub">'+u.length+(u.length===1?' udienza':' udienze')+(nx?' · prossima '+fmt(nx.date)+(nx.time?' ore '+esc(nx.time):''):' · nessuna in programma')+'</div>'}
 function udienzeBlock(p){var u=udienze(p),nx=u.filter(function(d){return !d.done&&d.date>=today()})[0];
@@ -444,16 +469,40 @@ function rgHist(p){var o=[];if(p.rggip)o.push("RG GIP/GUP "+esc(p.rggip));PHASES
 function jHist(p){var o=[];if(p.pm)o.push("PM "+esc(p.pm)+' <span class="sub">(Indagini)</span>');if(p.gip)o.push("GIP "+esc(p.gip)+' <span class="sub">(Indagini)</span>');PHASES.forEach(function(ph){var f=p.fj&&p.fj[ph],m=p.pmf&&p.pmf[ph];if(m)o.push("PM "+esc(m)+sp(ph));if(f)o.push(esc(judgeLbl(ph))+" "+esc(f)+sp(ph))});return o.join("<br>")}
 function jForm(p){if(isInd(p))return "";return '<h2>Ufficio, magistrati e numero RG della fase</h2><form class="card" data-f="jf">'+inpL("authority","Autorità (scrivi la città o scegli)",authOf(p),ufId(p.phase))+msel("pm","Pubblico ministero",pmOf(p),"PM",["PM"])+msel("judge",judgeLbl(p.phase),jOf(p),judgeRole(p.phase),JUDGE_ROLES)+phaseRgInp(p)+'<div class="sub" style="margin-top:6px">PM, giudice e numero RG si ricordano per ogni fase: se torni a una fase precedente li ritrovi. Il numero RGNR della Procura resta il riferimento in tutte le fasi.</div></form>'}
 var RUOLI=["Coimputato","Persona offesa","Parte civile","Responsabile civile","Civilmente obbligato"];
-function aform(p,x){return '<form class="card" data-f="pa">'+EN+'<input type="hidden" name="aid" value="'+x.id+'"><label>Ruolo</label><select name="ruolo">'+RUOLI.map(function(o){return '<option'+(x.ruolo===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select>'+inp("nome","Nome (o sigla)",x.nome,"text",1)+inp("dif","Avvocato difensore",x.dif)+inp("tel","Telefono",x.tel,"tel")+inp("pec","PEC o email",x.pec,"email")+inp("nt","Note",x.nt)+CANC+'</form>'}
+function aform(p,x){return '<form class="card" data-f="pa">'+EN+'<input type="hidden" name="aid" value="'+x.id+'"><label>Ruolo</label><select name="ruolo">'+RUOLI.map(function(o){return '<option'+(x.ruolo===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select>'+inp("nome","Cognome e nome (o sigla)",x.nome,"text",1)+inp("dif","Avvocato difensore",x.dif)+inp("tel","Telefono",x.tel,"tel")+inp("pec","PEC o email",x.pec,"email")+inp("nt","Note",x.nt)+CANC+'</form>'}
 function partiBlock(p){var a=p.parti||[];var h='<h2>Parti e difensori ('+a.length+')</h2>';
  if(!a.length)h+='<div class="sub" style="margin-bottom:8px">Nessuna parte inserita: coimputati, persona offesa, parte civile, responsabile civile e relativi avvocati.</div>';
  a.forEach(function(x){if(S.editA===x.id){h+=aform(p,x);return}
   h+='<div class="card row"><div class="grow"><div class="t">'+esc(x.nome)+' <span class="chip">'+esc(x.ruolo)+'</span></div>'+(x.dif?'<div class="sub">Difensore: '+esc(x.dif)+'</div>':'')+((x.tel||x.pec)?'<div class="sub">'+(x.tel?'<a href="tel:'+esc(String(x.tel).replace(/\s/g,""))+'">'+esc(x.tel)+'</a>':'')+(x.tel&&x.pec?' · ':'')+(x.pec?'<a href="mailto:'+esc(x.pec)+'">'+esc(x.pec)+'</a>':'')+'</div>':'')+(x.nt?'<div class="sub">'+esc(x.nt)+'</div>':'')+'</div><button class="btn ghost" data-aedit="'+p.id+':'+x.id+'" aria-label="Modifica">✎</button><button class="btn ghost" data-dela="'+p.id+':'+x.id+'" aria-label="Elimina">✕</button></div>'});
- return h+'<form class="card" data-f="pn"><label>Nuova parte</label><select name="ruolo">'+RUOLI.map(function(o){return '<option>'+o+'</option>'}).join("")+'</select><input name="nome" placeholder="Nome (o sigla)" required><input name="dif" placeholder="Avvocato difensore"><div class="row"><div class="grow"><input name="tel" type="tel" placeholder="Telefono"></div><div class="grow"><input name="pec" type="email" placeholder="PEC o email"></div></div><button class="btn block">Aggiungi parte</button></form>'}
+ return h+'<form class="card" data-f="pn"><label>Nuova parte</label><select name="ruolo">'+RUOLI.map(function(o){return '<option>'+o+'</option>'}).join("")+'</select><input name="nome" placeholder="Cognome e nome (o sigla)" required><input name="dif" placeholder="Avvocato difensore"><div class="row"><div class="grow"><input name="tel" type="tel" placeholder="Telefono"></div><div class="grow"><input name="pec" type="email" placeholder="PEC o email"></div></div><button class="btn block">Aggiungi parte</button></form>'}
 function showUndo(){var b=$("#undobar");if(!b)return;b.classList.add("on");clearTimeout(undoT);undoT=setTimeout(function(){b.classList.remove("on")},8000)}
 function doUndo(){if(!UNDO)return;DB=JSON.parse(UNDO.db);CL=JSON.parse(UNDO.cl);MAG=JSON.parse(UNDO.mag);UNDO=null;save();var b=$("#undobar");if(b)b.classList.remove("on");render()}
 function phSel(cur){return '<label>Fase</label><select name="ph"><option value="">—</option>'+PHASES.map(function(o){return '<option'+(cur===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select>'}
 function roleSel(x){var o=MAGR.slice();if(!o.some(function(r){return r[0]===x.role}))o.push([x.role,x.role]);return '<select data-rr="'+x.id+'" aria-label="Ruolo" style="margin:0 0 0 8px;width:auto;max-width:44%">'+o.map(function(r){return '<option value="'+esc(r[0])+'"'+(r[0]===x.role?' selected':'')+'>'+esc(r[1])+'</option>'}).join("")+'</select>'}
+var RITI=["Giudizio abbreviato","Giudizio abbreviato condizionato","Applicazione della pena (patteggiamento)","Messa alla prova","Oblazione"];
+function rtRow(p){var v=p.rt||{};return v.rito?'<dt>Rito</dt><dd>'+esc(v.rito)+(v.esito?' ('+esc(v.esito.toLowerCase())+')':'')+'</dd>':''}
+function ritoBlock(p){if(["Udienza preliminare","Udienza predibattimentale","Primo grado – monocratico","Primo grado – collegiale"].indexOf(p.phase)<0)return "";var v=p.rt||{};
+ return '<h2>Rito alternativo</h2><form class="card" data-f="rt"><label>Rito richiesto</label><select name="rito" data-auto="1"><option value="">Nessuno (rito ordinario)</option>'+RITI.map(function(o){return '<option'+(v.rito===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select>'+(v.rito?inp("rd","Data della richiesta",v.rd,"date")+sel("esito","Esito della richiesta",["In attesa","Ammesso","Rigettato"],v.esito)+(v.rito==="Giudizio abbreviato condizionato"?inp("integ","Integrazione probatoria richiesta",v.integ):"")+'<div class="row"><div class="grow">'+inp("ud","Udienza del rito",v.ud,"date")+'</div><div class="grow">'+inp("ut","Ora",v.ut,"time")+'</div></div>':"")+'<div class="sub" style="margin-top:6px">Il giudizio abbreviato si chiede in udienza preliminare o, in caso di citazione a giudizio del PM, prima del dibattimento. L’udienza entra tra le scadenze; la sentenza si registra in “Conclusione dell’udienza” (udienza preliminare e predibattimentale) o in “Sentenza” (primo grado).</div></form>'}
+function addMonths(d,n){var x=new Date(d+"T12:00:00"),g=x.getDate();x.setMonth(x.getMonth()+n);if(x.getDate()!==g)x.setDate(0);return iso(x)}
+function pmTerm(p,v){if(!v.dn)return {};var sc=addDaysS(p,v.dn,20),base=(v.c4&&v.c4>sc)?v.c4:sc,n=/^Sì/.test(v.r407||"")?9:3;return {sc:sc,base:base,n:n,term:addMonths(base,n)}}
+var DTIPI=["Delitto","Contravvenzione","Delitto dell’art. 407 c. 2"];
+function durCalc(v){if(!v.isc)return {};var old=v.isc<"2022-12-30",t=v.tipo||DTIPI[0],n=old?(t===DTIPI[2]?12:6):(t===DTIPI[1]?6:t===DTIPI[2]?18:12);
+ var base=addMonths(v.isc,n),scad=(v.prog&&v.prog>base)?v.prog:base;
+ return {old:old,n:n,base:base,scad:scad,pro:scad!==base,why:old?"regime precedente alla riforma Cartabia (iscrizione prima del 30/12/2022)":"art. 405 c. 2 dopo la riforma Cartabia"}}
+function durBlock(p){if(p.phase!=="Indagini preliminari")return "";var v=p.dur||{},c=durCalc(v);
+ var h='<h2>Durata delle indagini (art. 405)</h2><form class="card" data-f="du">'+inp("isc","Iscrizione del nome dell’indagato nel registro (data)",v.isc,"date")+'<label>Tipo di reato</label><select name="tipo">'+DTIPI.map(function(o){return '<option'+((v.tipo||DTIPI[0])===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select>'+inp("prog","Proroga concessa fino al (art. 406), se c’è",v.prog,"date");
+ if(c.scad){var ex=c.scad<today();h+='<div class="card" style="background:var(--bg);margin:8px 0"><b>Le indagini scadono il '+fmt(c.scad)+'</b><div class="sub">'+(c.pro?'termine prorogato; ordinario '+fmt(c.base)+' ('+c.n+' mesi)':c.n+' mesi dall’iscrizione, '+esc(c.why))+'. Calcolo senza sospensione feriale.</div>'+(ex?'<div style="margin-top:6px;color:var(--warn);font-weight:600">Termine scaduto: gli atti d’indagine compiuti dopo la scadenza sono inutilizzabili, salvo che il PM abbia già chiesto la proroga, notificato il 415-bis o iscritto una nuova notizia di reato. Verifica il caso concreto.</div>':'')+'</div>'}
+ return h+'<div class="sub" style="margin-top:6px">Se per il reato serve la querela, il termine decorre da quando essa perviene al PM. Se serve l’autorizzazione a procedere, il termine è sospeso dalla richiesta alla ricezione. Il termine entra tra le scadenze, con un preavviso 30 giorni prima. Una volta notificato il 415-bis, valgono i termini del riquadro sotto.</div></form>'}
+function a415Block(p){if(p.phase!=="Indagini preliminari")return "";var v=p.a415||{},pt=pmTerm(p,v);
+ var h='<h2>Avviso di conclusione delle indagini (415-bis)</h2><form class="card" data-f="ab">'+inp("dn","Avviso notificato il",v.dn,"date");
+ if(pt.sc)h+='<div class="card" style="background:var(--bg);margin:8px 0"><b>Termine di 20 giorni:</b> entro il '+fmt(pt.sc)+'<div class="sub">memorie, documenti, investigazioni difensive, richiesta di atti di indagine e di interrogatorio (con la sospensione feriale)</div></div>';
+ h+=inp("mem","Memoria o produzioni depositate il",v.mem,"date")+inp("rint","Richiesta di interrogatorio presentata il",v.rint,"date")
+  +'<div class="row"><div class="grow">'+inp("int","Interrogatorio fissato",v.int,"date")+'</div><div class="grow">'+inp("intt","Ora",v.intt,"time")+'</div></div>'
+  +'<label>Tipo di reato</label><select name="r407"><option>No: tre mesi per le decisioni del PM</option><option'+(/^Sì/.test(v.r407||"")?' selected':'')+'>Sì: reato dell’art. 407 c. 2, nove mesi</option></select>'
+  +inp("c4","Scadenza delle ulteriori indagini del PM (art. 415-bis c. 4), se ci sono",v.c4,"date")
+  +inp("az","Azione penale esercitata o archiviazione richiesta il",v.az,"date");
+ if(pt.term){var scad=pt.term<today()&&!v.az;h+='<div class="card" style="background:var(--bg);margin:8px 0"><b>Termine del PM per decidere:</b> entro il '+fmt(pt.term)+'<div class="sub">'+pt.n+' mesi dalla scadenza dei termini del 415-bis (art. 407-bis c. 2), calcolati senza sospensione feriale</div>'+(scad?'<div style="margin-top:6px;color:var(--warn);font-weight:600">Termine scaduto senza decisione del PM: l’indagato e la persona offesa possono chiedere al GIP di ordinargli di provvedere (art. 415-ter) e il procuratore generale può avocare le indagini (art. 412).</div>':'')+'</div>'}
+ return h+'<div class="sub" style="margin-top:6px">Il termine di 20 giorni entra tra le scadenze, con l’adempimento “Preparare gli atti”. È un termine ordinatorio (Cass. 22364/2023): le richieste della difesa si possono presentare fino alla richiesta di rinvio a giudizio. L’interrogatorio fissato entra tra le udienze. Il termine del PM entra tra le scadenze come promemoria.</div></form>'}
 function lead(){try{return +(localStorage.getItem(LKEY)||3)}catch(e){return 3}}
 function admOk(d){return d.type==="termine"&&!d.par&&ADM_RE.test(d.title)&&!ADM_NO.test(d.title)}
 function mkAdm(p,d){if(!d)return;var id="adm_"+d.id,ex=p.deadlines.filter(function(x){return x.id===id})[0];
@@ -479,11 +528,22 @@ function exportIcs(){
  render()}
 function conclHtml(p){var up=p.phase==="Udienza preliminare",pd=p.phase==="Udienza predibattimentale";if(!up&&!pd)return "";var c=p.cc||{};
  var E0=up?"Decreto che dispone il giudizio (rinvio a giudizio)":"Prosecuzione con fissazione del dibattimento";
- var es=[E0,"Sentenza di non luogo a procedere"].concat(up?["Sentenza in giudizio abbreviato","Applicazione della pena (patteggiamento)"]:[]).concat(["Altro"]);
- var h='<h2>Conclusione dell’udienza</h2><form class="card" data-f="cc">'+inp("dd","Data della decisione",c.dd,"date")+'<label>Esito</label><select name="es" data-auto="1"><option value="">—</option>'+es.map(function(x){return '<option'+(c.es===x?' selected':'')+'>'+x+'</option>'}).join("")+'</select>';
+ var es=[E0,"Sentenza di non luogo a procedere"].concat(["Sentenza in giudizio abbreviato","Applicazione della pena (patteggiamento)"]).concat(["Altro"]);
+ var sentOK=c.es&&c.es!==E0&&c.es!=="Altro";
+ var h='<h2>Conclusione dell’udienza</h2><form class="card" data-f="cc">'+inp("dd",sentOK?"Lettura del dispositivo":"Data della decisione",c.dd,"date")+'<label>Esito</label><select name="es" data-auto="1"><option value="">—</option>'+es.map(function(x){return '<option'+(c.es===x?' selected':'')+'>'+x+'</option>'}).join("")+'</select>';
  if(c.es===E0)h+=inp("pu","Prima udienza dibattimentale (data indicata)",c.pu,"date")+inp("pt","Ora",c.pt,"time")+sel("comp","Giudice del dibattimento",["Monocratico","Collegiale"],c.comp);
- else if(c.es&&c.es!=="Altro")h+=sel("tg","Termine per impugnare (giorni)",["15","30","45"],c.tg)+inp("dec","Decorrenza del termine",c.dec,"date")+inp("ip","Impugnazione proposta il",c.ip,"date");
- h+='<button class="btn block">Salva conclusione</button><div class="sub" style="margin-top:8px">'+(c.es===E0?'La data della prima udienza dibattimentale passa in automatico al primo grado, dove si calcola il termine per la lista testi (7 giorni liberi).':'Scegli l’esito: compaiono i campi relativi.')+'</div></form>';
+ else if(sentOK){var m=c.mod||"",ded=m&&m!==MOTIV[0],cc2=sentCalc(p,{dl:c.dd,mod:c.mod,td:c.td,dm:c.dm,ad:c.ad,tg2:c.tg2||c.tg,dec2:c.dec2||c.dec});
+  h+='<label>Motivazione</label><select name="mod" data-auto="1"><option value="">Contestuale (art. 544 c. 1)</option>'+MOTIV.slice(1).map(function(o){return '<option'+(m===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select>'
+   +(m===MOTIV[2]?inp("td","Termine indicato dal giudice (data, al massimo 90 giorni dalla lettura)",c.td,"date"):"")
+   +(ded?inp("dm","Motivazione depositata il",c.dm,"date")+inp("ad","Avviso di deposito notificato il",c.ad,"date"):"")
+   +inp("ip","Atto di impugnazione (con i motivi) depositato il",c.ip,"date");
+  if(c.dd){h+='<div class="card" style="background:var(--bg);margin:8px 0">';
+   if(cc2.td)h+='<div><b>Deposito della motivazione:</b> entro il '+fmt(cc2.td)+' <span class="sub">('+esc(cc2.tdWhy)+')</span></div>';else h+='<div class="sub">Motivazione contestuale: nessun termine di deposito.</div>';
+   if(cc2.scad)h+='<div style="margin-top:6px"><b>Impugnazione (atto con i motivi):</b> entro il '+fmt(cc2.scad)+' <span class="sub">('+cc2.tg+' giorni '+esc(cc2.why)+')</span></div>';
+   if(cc2.warn)h+='<div style="margin-top:6px;color:var(--warn);font-weight:600">'+esc(cc2.warn)+'</div>';
+   h+='</div>'}
+  h+='<details style="margin:6px 0"><summary class="sub">Correzioni manuali (solo se serve)</summary>'+sel("tg2","Giorni per impugnare",["15","30","45"],c.tg2||c.tg)+inp("dec2","Decorrenza diversa",c.dec2||c.dec,"date")+'</details>'}
+ h+='<div class="sub" style="margin-top:8px">'+(c.es===E0?'La data della prima udienza dibattimentale passa in automatico al primo grado, dove si calcola il termine per la lista testi (7 giorni liberi).':sentOK?'Termini e decorrenza si calcolano da soli (artt. 544, 548 e 585 c.p.p.) con la sospensione feriale. Se la decisione è stata presa in camera di consiglio senza le parti, o l’imputato non era presente alla lettura, la decorrenza può essere diversa: verificala nel caso concreto.':'Scegli l’esito: compaiono i campi relativi.')+'</div></form>';
  if(c.es===E0&&c.pu){var cl=c.comp==="Collegiale";h+='<button class="btn block" data-ph="'+p.id+':'+PHASES.indexOf(cl?"Primo grado – collegiale":"Primo grado – monocratico")+'" style="margin-bottom:8px">Passa a: Primo grado – '+(cl?"collegiale":"monocratico")+'</button>'}
  return h}
 function addHours(d,tm,h){var x=new Date(d+"T"+tm+":00");x.setHours(x.getHours()+h);return [iso(x),String(x.getHours()).padStart(2,"0")+":"+String(x.getMinutes()).padStart(2,"0")]}
@@ -498,18 +558,15 @@ var SBL=["Indagini in corso","Chiusura indagini e richiesta di rinvio a giudizio
 var ESN={"Imputazione coatta":"Udienza preliminare","Ulteriori indagini":"Indagini preliminari","Richiesta respinta dal GIP":"Indagini preliminari","Opposto: giudizio immediato":"Primo grado – monocratico"};
 var SBN={"Chiusura indagini e richiesta di rinvio a giudizio":"Udienza preliminare","Citazione diretta a giudizio":"Udienza predibattimentale"};
 var A415=["a415","Avviso di conclusione indagini art. 415-bis (data notifica)","d"];
-var A415X=[["mem","Memorie, documenti o richiesta di atti depositati il","d",null,null,"ind"],["ri","Richiesta di interrogatorio presentata il","d",null,null,"ind"],["ii","Interrogatorio fissato (data comunicata)","d",null,null,"ind"],["iit","Ora","m",null,null,"ind"],["ids","Interrogatorio svolto il","d",null,null,"ind"]];
 var SBF={};
-SBF[SBL[0]]=[["tind","Scadenza del termine delle indagini (art. 405, anche se prorogato)","d"]];
-SBF[SBL[1]]=[A415].concat(A415X,[["rrg","Richiesta di rinvio a giudizio (data)","d"]]);
+SBF[SBL[1]]=[["rrg","Richiesta di rinvio a giudizio (data)","d"]];
 SBF[SBL[2]]=[["rich","Richiesta di archiviazione del PM (data)","d"],["avv","Avviso alla persona offesa (data notifica)","d"],["giorni","Termine per opporsi (giorni)","s",["20","30"]],["opp","Opposizione della persona offesa (data)","d"],["udc","Udienza camerale art. 409 (data comunicata)","d"],["udct","Ora","m"],["dg","Data della decisione del GIP","d"],["esito","Esito della decisione","s",["Archiviazione disposta","Ulteriori indagini","Imputazione coatta","Opposizione inammissibile"]],["tui","Termine fissato dal GIP per le ulteriori indagini","d",null,"Ulteriori indagini"],["dic","Ordinanza di imputazione coatta (data)","d",null,"Imputazione coatta"],["upc","Udienza preliminare fissata (data comunicata)","d",null,"Imputazione coatta"],["upt","Ora","m",null,"Imputazione coatta"]];
 SBF[SBL[3]]=[["rich","Richiesta del PM (data)","d"],["emesso","Decreto emesso dal GIP (data)","d"],["notif","Notifica del decreto (data)","d"],["opp","Opposizione proposta (data)","d"],["udo","Udienza dopo l’opposizione (data comunicata)","d"],["udot","Ora","m"],["esito","Esito","s",["Richiesta respinta dal GIP","Non opposto (esecutivo)","Opposto: giudizio immediato","Opposto: giudizio abbreviato","Opposto: patteggiamento","Opposto: oblazione"]]];
-SBF[SBL[4]]=[A415].concat(A415X,[["cit","Decreto di citazione diretta (data)","d"]]);
+SBF[SBL[4]]=[["cit","Decreto di citazione diretta (data)","d"]];
 SBF[SBL[5]]=[["dt","Richiesta o decreto di giudizio immediato (data)","d"]];
 SBF[SBL[6]]=[["dt","Data del giudizio direttissimo","d"]];
 var SBT={};
-SBT[SBL[0]]="Prima di questa data il PM deve notificare l’avviso di conclusione delle indagini (art. 415-bis, comma 1, c.p.p.) o chiedere l’archiviazione. Aggiorna la data se il termine è prorogato (art. 406). Scaduti i termini senza determinazioni del PM, vedi l’art. 415-ter.";
-SBT[SBL[1]]=SBT[SBL[4]]="Dall’avviso 415-bis decorrono 20 giorni per memorie, documenti, investigazioni difensive, richiesta di atti di indagine, dichiarazioni e richiesta di interrogatorio (termine ordinatorio secondo Cass. 22364/2023): entra tra le scadenze e si segna come fatto quando indichi memorie o richiesta di interrogatorio. Se l’indagato chiede di essere interrogato, il PM deve procedere. Senza avviso, o senza l’interrogatorio richiesto, la richiesta di rinvio a giudizio (art. 416) e il decreto di citazione diretta (art. 552) sono nulli: segnalalo prima della chiusura dell’udienza preliminare o delle questioni preliminari. L’avviso è dovuto alla persona offesa solo per i reati degli artt. 572 e 612-bis c.p. Verifica sempre il testo vigente.";
+SBT[SBL[1]]=SBT[SBL[4]]="L’avviso 415-bis e il suo termine di 20 giorni si gestiscono nel riquadro “Avviso di conclusione delle indagini”, qui sopra.";
 SBT[SBL[2]]="Il termine di opposizione si calcola dalla notifica dell’avviso alla persona offesa: 20 giorni, 30 per i delitti commessi con violenza alla persona e per il furto in abitazione o con strappo (art. 408, comma 3-bis). Se non scegli, uso 20. L’udienza camerale e il seguito (archiviazione, ulteriori indagini, imputazione coatta) si compilano quando il GIP comunica le date.";
 SBT[SBL[3]]="Opposizione entro 15 giorni dalla notifica del decreto (art. 461 c.p.p.): verifica a chi e quando è stata notificata.";
 function sid(p,k){p.sxids=p.sxids||{};return p.sxids[k]||(p.sxids[k]=uid())}
@@ -523,7 +580,7 @@ function dibBlock(p){if(p.phase!==PHASES[5]&&p.phase!==PHASES[6])return "";
  var d=p.db||{};
  var h='<h2>Dibattimento</h2><form class="card" data-f="dib"><div class="row"><div class="grow">'+inp("pu","Prima udienza",d.pu,"date")+'</div><div class="grow">'+inp("pt","Ora",d.pt,"time")+'</div></div>'+inp("lt","Lista testi depositata il",d.lt,"date")+'<label>Stadio</label><select name="st"><option value="">—</option>'+STADI.map(function(x){return '<option'+(d.st===x?' selected':'')+'>'+x+'</option>'}).join("")+'</select><button class="btn block">Salva</button><div class="sub" style="margin-top:8px">Lista testi: almeno 7 giorni liberi prima della prima udienza (art. 468 c.p.p.). Il promemoria indica l’ultimo giorno utile e entra tra le scadenze: verifica sempre il calcolo nel caso concreto.</div></form><h2>Testimoni</h2>';
  (p.testi||[]).forEach(function(x){if(S.editT===x.id){h+=tform(p,x);return}h+='<div class="card"><div class="row"><div class="grow"><div class="t" style="font-weight:600">'+esc(x.nome)+'</div><div class="sub">'+esc(x.per)+'</div></div><button class="btn ghost" data-tedit="'+p.id+':'+x.id+'" aria-label="Modifica">✎</button><button class="btn ghost" data-delt="'+p.id+':'+x.id+'" aria-label="Elimina">✕</button></div><div class="row" style="margin-top:8px"><select data-tm="'+p.id+':'+x.id+'" aria-label="Ammissione" style="margin:0">'+TAM.map(function(s){return '<option'+((x.am||TAM[0])===s?' selected':'')+'>'+s+'</option>'}).join("")+'</select><select data-ts="'+p.id+':'+x.id+'" aria-label="Stato" style="margin:0">'+TSTATI.map(function(s){return '<option'+(x.st===s?' selected':'')+'>'+s+'</option>'}).join("")+'</select></div></div>'});
- return h+'<form class="card" data-f="ts"><label>Nuovo testimone</label><input name="nome" placeholder="Nome e cognome (o sigla)" required><select name="per"><option>Lista difesa</option><option>Lista PM</option><option>Lista parte civile</option></select><button class="btn block">Aggiungi</button></form>'+proveHtml(p)}
+ return h+'<form class="card" data-f="ts"><label>Nuovo testimone</label><input name="nome" placeholder="Cognome e nome (o sigla)" required><select name="per"><option>Lista difesa</option><option>Lista PM</option><option>Lista parte civile</option></select><button class="btn block">Aggiungi</button></form>'+proveHtml(p)}
 var TAM=["In attesa","Ammesso","Non ammesso","Revocato"];
 var TMOT=["Mancata o irregolare citazione o notifica","Legittimo impedimento dell’imputato","Legittimo impedimento del difensore","Astensione dei difensori","Assenza dei testimoni","Richiesta di termine a difesa","Esigenze di ruolo o del giudice","Mutamento del giudice (rinnovazione)","Adempimenti istruttori","Altro"];
 var PTIPI=["Documento","Consulenza tecnica di parte","Perizia","Esame dell’imputato","Altro"];
@@ -539,13 +596,41 @@ function proveHtml(p){var h='<h2>Prove documentali e altre prove</h2>';
 var MOTIV=["Contestuale","Differita entro 15 giorni","Differita con termine fino a 90 giorni"];
 var SES=["Condanna","Assoluzione","Non doversi procedere","Altro"];
 function sel(n,l,o,cur){return '<label>'+l+'</label><select name="'+n+'"><option value="">—</option>'+o.map(function(x){return '<option'+(cur===x?' selected':'')+'>'+x+'</option>'}).join("")+'</select>'}
-function sentHtml(p){var s=p.sn||{};
- var h='<h2>Sentenza</h2><form class="card" data-f="sn">'+inp("dl","Lettura del dispositivo",s.dl,"date")+sel("es","Esito",SES,s.es)+inp("pena","Pena o formula assolutoria",s.pena)+sel("mod","Motivazione",MOTIV,s.mod)+inp("td","Termine per il deposito della motivazione",s.td,"date")+inp("dm","Motivazione depositata il",s.dm,"date")+sel("tg","Termine per impugnare (giorni)",["15","30","45"],s.tg)+inp("dec","Decorrenza del termine",s.dec,"date")+inp("ip","Impugnazione proposta il",s.ip,"date")+'<button class="btn block">Salva sentenza</button><div class="sub" style="margin-top:8px">Termine e decorrenza li scegli tu in base al caso (dalla lettura, dalla scadenza del termine di deposito, dalla notifica dell’avviso di deposito). Il termine entra tra le scadenze e si segna come fatto quando indichi l’impugnazione.</div></form>';
- if(s.dl)h+='<button class="btn block" data-ph="'+p.id+':7" style="margin-bottom:8px">Passa a: Appello</button>';
+function sentCalc(p,s){var r={};if(!s.dl)return r;var m=s.mod||MOTIV[0];
+ if(m===MOTIV[0]){r.tg=15;r.dec=s.dl;r.why="dalla lettura del dispositivo (art. 585 c. 2 lett. a)"}
+ else{var c2=m===MOTIV[1];r.td=c2?addDays(s.dl,15):(s.td||addDays(s.dl,90));r.tdWhy=c2?"art. 544 c. 2: 15 giorni dalla lettura":(s.td?"termine indicato dal giudice (art. 544 c. 3)":"art. 544 c. 3: al massimo 90 giorni dalla lettura");r.tg=c2?30:45;
+  if(!c2&&s.td&&s.td>addDays(s.dl,90))r.warn="Il termine indicato supera i 90 giorni dalla lettura previsti dall’art. 544 c. 3: controlla la data.";
+  if(s.dm&&s.dm>r.td){if(s.ad){r.dec=s.ad;r.why="dalla notifica dell’avviso di deposito (art. 548 c. 2, deposito oltre il termine)"}else r.warn="Motivazione depositata oltre il termine: il termine per impugnare decorre dalla notifica dell’avviso di deposito (art. 548 c. 2). Inserisci la data dell’avviso."}
+  else{r.dec=r.td;r.why="dalla scadenza del termine di deposito (art. 585 c. 2 lett. b)"}}
+ if(s.tg2||s.tg)r.tg=+(s.tg2||s.tg);if(s.dec2||s.dec){r.dec=s.dec2||s.dec;r.why="decorrenza indicata da te"}
+ if(r.dec&&r.tg)r.scad=addDaysS(p,r.dec,r.tg);return r}
+function sentHtml(p){var s=p.sn||{},m=s.mod||"",c=sentCalc(p,s),ded=m&&m!==MOTIV[0];
+ var h='<h2>Sentenza</h2><form class="card" data-f="sn">'+inp("dl","Lettura del dispositivo",s.dl,"date")+sel("es","Esito",SES,s.es)+inp("pena","Pena o formula assolutoria",s.pena)+'<label>Motivazione</label><select name="mod" data-auto="1"><option value="">Contestuale (art. 544 c. 1)</option>'+MOTIV.slice(1).map(function(o){return '<option'+(m===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select>'
+  +(m===MOTIV[2]?inp("td","Termine indicato dal giudice (data, al massimo 90 giorni dalla lettura)",s.td,"date"):"")
+  +(ded?inp("dm","Motivazione depositata il",s.dm,"date")+inp("ad","Avviso di deposito notificato il",s.ad,"date"):"")
+  +inp("ip","Atto di appello (con i motivi) depositato il",s.ip,"date");
+ if(s.dl){h+='<div class="card" style="background:var(--bg);margin:8px 0">';
+  if(c.td)h+='<div><b>Deposito della motivazione:</b> entro il '+fmt(c.td)+' <span class="sub">('+esc(c.tdWhy)+')</span></div>';
+  else h+='<div class="sub">Motivazione contestuale: nessun termine di deposito.</div>';
+  if(c.scad)h+='<div style="margin-top:6px"><b>Appello (atto con i motivi):</b> entro il '+fmt(c.scad)+' <span class="sub">('+c.tg+' giorni '+esc(c.why)+')</span></div>';
+  if(c.warn)h+='<div style="margin-top:6px;color:var(--warn);font-weight:600">'+esc(c.warn)+'</div>';
+  h+='</div>'}
+ h+='<details style="margin:6px 0"><summary class="sub">Correzioni manuali (solo se serve)</summary>'+sel("tg2","Giorni per impugnare",["15","30","45"],s.tg2||s.tg)+inp("dec2","Decorrenza diversa",s.dec2||s.dec,"date")+'</details><div class="sub">Termini e decorrenza si calcolano da soli (artt. 544, 548 e 585 c.p.p.) e comprendono la sospensione feriale. Se l’imputato non era presente alla lettura del dispositivo, la decorrenza può essere diversa: verificala nel caso concreto.</div></form>';
+ if(s.dl&&p.phase!==PHASES[7])h+='<button class="btn block" data-ph="'+p.id+':7" style="margin-bottom:8px">Passa a: Appello</button>';
  return h}
 function appHtml(p){if(p.phase!==PHASES[7])return "";var a=p.ap||{},d=p.ad||{};
- var h='<h2>Appello</h2>'+(a.rup?'':'<div class="card" style="background:var(--warn-bg);color:var(--warn)"><b>Presenza in udienza:</b> in appello la trattazione è scritta, salvo richiesta di udienza partecipata entro 15 giorni dalla notifica della citazione (art. 598-bis c.p.p.). Ricordati di presentarla.</div>')+'<form class="card" data-f="ap">'+sel("imp","Impugnante",["Difesa","Pubblico ministero","Entrambi"],a.imp)+inp("da","Atto di appello depositato il",a.da,"date")+sel("mot","Motivi",["Contestuali all’atto","Con atto separato"],a.mot)+sel("rito","Rito",["Udienza pubblica","Camera di consiglio (rito cartolare)","Con discussione orale"],a.rito)+'<div class="row"><div class="grow">'+inp("ud","Udienza di appello",a.ud,"date")+'</div><div class="grow">'+inp("ut","Ora",a.ut,"time")+'</div></div>'+inp("coll","Sezione o collegio",a.coll)+inp("citn","Notifica del decreto di citazione (data)",a.citn,"date")+inp("rup","Richiesta di udienza partecipata presentata il",a.rup,"date")+inp("mn","Motivi nuovi depositati il",a.mn,"date")+inp("mr","Memoria di replica depositata il",a.mr,"date")+sel("ri","Rinnovazione dell’istruttoria",["Non richiesta","Richiesta","Disposta","Respinta"],a.ri)+sel("cb","Concordato sui motivi",["Non proposto","Proposto","Accolto","Rigettato"],a.cb)+'<button class="btn block">Salva appello</button><div class="sub" style="margin-top:8px">Con la data dell’udienza si creano i promemoria per motivi nuovi e memorie (15 giorni prima, art. 585 c. 4) e per la replica (5 giorni prima); con la notifica della citazione, quello per chiedere l’udienza partecipata (15 giorni, art. 598-bis). Il calcolo è prudenziale, a giorni liberi: verificalo nel caso concreto.</div></form>';
- h+='<h2>Decisione di appello</h2><form class="card" data-f="ad">'+inp("dsa","Lettura del dispositivo",d.dsa,"date")+sel("es","Esito",["Conferma","Riforma","Inammissibilità","Altro"],d.es)+inp("disp","Dispositivo in sintesi",d.disp)+inp("td","Termine per il deposito della motivazione",d.td,"date")+inp("dma","Motivazione depositata il",d.dma,"date")+sel("tg","Termine per ricorrere in Cassazione (giorni)",["15","30","45"],d.tg)+inp("dec","Decorrenza del termine",d.dec,"date")+inp("ip","Ricorso proposto il",d.ip,"date")+'<button class="btn block">Salva decisione</button><div class="sub" style="margin-top:8px">Termine e decorrenza li scegli tu in base al caso. Il termine entra tra le scadenze e si segna come fatto quando indichi il ricorso.</div></form>';
+ var h=sentHtml(p).replace('<h2>Sentenza</h2>','<h2>Sentenza impugnata: termini di deposito e di appello</h2>')+'<h2>Appello</h2>'+(a.rup?'':'<div class="card" style="background:var(--warn-bg);color:var(--warn)"><b>Presenza in udienza:</b> in appello la trattazione è scritta, salvo richiesta di udienza partecipata entro 15 giorni dalla notifica della citazione (art. 598-bis c.p.p.). Ricordati di presentarla.</div>')+'<form class="card" data-f="ap">'+sel("imp","Impugnante",["Difesa","Pubblico ministero","Entrambi"],a.imp)+inp("da","Atto di appello depositato il",a.da,"date")+sel("mot","Motivi",["Contestuali all’atto","Con atto separato"],a.mot)+sel("rito","Rito",["Udienza pubblica","Camera di consiglio (rito cartolare)","Con discussione orale"],a.rito)+'<div class="row"><div class="grow">'+inp("ud","Udienza di appello",a.ud,"date")+'</div><div class="grow">'+inp("ut","Ora",a.ut,"time")+'</div></div>'+inp("coll","Sezione o collegio",a.coll)+inp("citn","Notifica del decreto di citazione (data)",a.citn,"date")+inp("rup","Richiesta di udienza partecipata presentata il",a.rup,"date")+inp("mn","Motivi nuovi depositati il",a.mn,"date")+inp("mr","Memoria di replica depositata il",a.mr,"date")+sel("ri","Rinnovazione dell’istruttoria",["Non richiesta","Richiesta","Disposta","Respinta"],a.ri)+sel("cb","Concordato sui motivi",["Non proposto","Proposto","Accolto","Rigettato"],a.cb)+'<button class="btn block">Salva appello</button><div class="sub" style="margin-top:8px">Con la data dell’udienza si creano i promemoria per motivi nuovi e memorie (15 giorni prima, art. 585 c. 4) e per la replica (5 giorni prima); con la notifica della citazione, quello per chiedere l’udienza partecipata (15 giorni, art. 598-bis). Il calcolo è prudenziale, a giorni liberi: verificalo nel caso concreto.</div></form>';
+ var da={dl:d.dsa,mod:d.mod,td:d.td,dm:d.dma,ad:d.ad,tg2:d.tg2||d.tg,dec2:d.dec2||d.dec},cc=sentCalc(p,da),m=d.mod||"",ded=m&&m!==MOTIV[0];
+ h+='<h2>Decisione di appello</h2><form class="card" data-f="ad">'+inp("dsa","Lettura del dispositivo",d.dsa,"date")+sel("es","Esito",["Conferma","Riforma","Inammissibilità","Altro"],d.es)+inp("disp","Dispositivo in sintesi",d.disp)+'<label>Motivazione</label><select name="mod" data-auto="1"><option value="">Contestuale (art. 544 c. 1)</option>'+MOTIV.slice(1).map(function(o){return '<option'+(m===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select>'
+  +(m===MOTIV[2]?inp("td","Termine indicato dal giudice (data, al massimo 90 giorni dalla lettura)",d.td,"date"):"")
+  +(ded?inp("dma","Motivazione depositata il",d.dma,"date")+inp("ad","Avviso di deposito notificato il",d.ad,"date"):"")
+  +inp("ip","Ricorso per Cassazione (con i motivi) depositato il",d.ip,"date");
+ if(d.dsa){h+='<div class="card" style="background:var(--bg);margin:8px 0">';
+  if(cc.td)h+='<div><b>Deposito della motivazione:</b> entro il '+fmt(cc.td)+' <span class="sub">('+esc(cc.tdWhy)+')</span></div>';else h+='<div class="sub">Motivazione contestuale: nessun termine di deposito.</div>';
+  if(cc.scad)h+='<div style="margin-top:6px"><b>Ricorso in Cassazione (atto con i motivi):</b> entro il '+fmt(cc.scad)+' <span class="sub">('+cc.tg+' giorni '+esc(cc.why)+')</span></div>';
+  if(cc.warn)h+='<div style="margin-top:6px;color:var(--warn);font-weight:600">'+esc(cc.warn)+'</div>';
+  h+='</div>'}
+ h+='<details style="margin:6px 0"><summary class="sub">Correzioni manuali (solo se serve)</summary>'+sel("tg2","Giorni per ricorrere",["15","30","45"],d.tg2||d.tg)+inp("dec2","Decorrenza diversa",d.dec2||d.dec,"date")+'</details><div class="sub">Termini e decorrenza si calcolano da soli (artt. 544, 548 e 585 c.p.p.) e comprendono la sospensione feriale. Se la decisione è stata presa in camera di consiglio senza le parti, o se l’imputato non era presente alla lettura, la decorrenza può essere diversa: verificala nel caso concreto.</div></form>';
  if(d.dsa)h+='<button class="btn block" data-ph="'+p.id+':8" style="margin-bottom:8px">Passa a: Cassazione</button>';
  return h}
 function casHtml(p){if(p.phase!==PHASES[8])return "";var a=p.cs||{},d=p.cd||{};
@@ -556,7 +641,7 @@ function casHtml(p){if(p.phase!==PHASES[8])return "";var a=p.cs||{},d=p.cd||{};
 function scenForm(p,sb){var h="";var sp=SBF[sb];if(!sp)return h;
  var v=(p.sx||{})[sb]||{};
  h+='<form class="card" data-f="sbx"><input type="hidden" name="key" value="'+esc(sb)+'">';
- sp.forEach(function(f){if(f[4]&&v.esito!==f[4])return;if(f[5]==="ind"&&isPO(p))return;h+=f[2]==="s"?'<label>'+f[1]+'</label><select name="'+f[0]+'"'+(f[0]==="esito"?' data-auto="1"':'')+'><option value="">—</option>'+f[3].map(function(o){return '<option'+(v[f[0]]===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select>':inp(f[0],f[1],v[f[0]],f[2]==="d"?"date":f[2]==="m"?"time":"text")});
+ sp.forEach(function(f){if(f[4]&&v.esito!==f[4])return;h+=f[2]==="s"?'<label>'+f[1]+'</label><select name="'+f[0]+'"'+(f[0]==="esito"?' data-auto="1"':'')+'><option value="">—</option>'+f[3].map(function(o){return '<option'+(v[f[0]]===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select>':inp(f[0],f[1],v[f[0]],f[2]==="d"?"date":f[2]==="m"?"time":"text")});
  h+='<button class="btn block">Salva</button>'+(SBT[sb]?'<div class="sub" style="margin-top:8px">'+SBT[sb]+'</div>':'')+'</form>';
  var nx=SBN[sb]||ESN[v.esito];if(nx)h+='<button class="btn block" data-ph="'+p.id+':'+PHASES.indexOf(nx)+'" style="margin-bottom:8px">Passa a: '+nx+'</button>';
  if(sb===SBL[2]&&v.esito==="Archiviazione disposta"||sb===SBL[3]&&v.esito==="Non opposto (esecutivo)")h+='<div class="card" style="background:var(--warn-bg);color:var(--warn)">'+(sb===SBL[2]?"Procedimento archiviato.":"Decreto penale divenuto esecutivo.")+'</div>';
@@ -594,7 +679,7 @@ function cdetail(){
 function cform(){
  var c=(S.eid&&gc(S.eid))||{name:"",cf:"",phone:"",email:"",notes:""};
  var f=function(n,l,t){return '<label>'+l+'</label><input name="'+n+'" type="'+(t||"text")+'" value="'+esc(c[n])+'"'+(n==="name"?" required":"")+'>'};
- return '<button class="btn ghost back" '+(S.eid?'data-copen="'+S.eid+'"':'data-go="clients"')+'>‹ Indietro</button><h1>'+(S.eid?'Modifica cliente':'Nuovo cliente')+'</h1><form class="card" data-f="ncl">'+(S.eid?EN:"")+''+f("name","Nome e cognome (o sigla)")+'<label>Qualità</label><select name="ruolo">'+["Indagato/imputato","Persona offesa"].map(function(x){return '<option'+(c.ruolo===x?' selected':'')+'>'+x+'</option>'}).join("")+'</select>'+f("cf","Codice fiscale")+f("phone","Telefono","tel")+f("email","Email","email")+'<label>Note</label><textarea name="notes">'+esc(c.notes)+'</textarea>'+(S.eid?'':'<button class="btn block">Aggiungi cliente</button>')+'</form>';
+ return '<button class="btn ghost back" '+(S.eid?'data-copen="'+S.eid+'"':'data-go="clients"')+'>‹ Indietro</button><h1>'+(S.eid?'Modifica cliente':'Nuovo cliente')+'</h1><form class="card" data-f="ncl">'+(S.eid?EN:"")+''+f("name","Cognome e nome (o sigla) — es. Rossi Mario")+'<label>Qualità</label><select name="ruolo">'+["Indagato/imputato","Persona offesa"].map(function(x){return '<option'+(c.ruolo===x?' selected':'')+'>'+x+'</option>'}).join("")+'</select>'+f("cf","Codice fiscale")+f("phone","Telefono","tel")+f("email","Email","email")+'<label>Note</label><textarea name="notes">'+esc(c.notes)+'</textarea>'+(S.eid?'':'<button class="btn block">Aggiungi cliente</button>')+'</form>';
 }
 function render(){S.pr=false;
  var V={agenda:agenda,list:list,detail:detail,clients:clients,cdetail:cdetail,cform:cform,form:form,mag:mag,cerca:cerca,sync:syncView};app.innerHTML=V[S.view]().replace(SAVEBTN,"")+magLists();
@@ -605,18 +690,19 @@ function render(){S.pr=false;
 function go(v,id){S.view=v;S.id=id||null;S.confirmDel=false;S.rv=null;S.editP=S.editD=S.editM=S.editU=S.editT=S.editR=S.editA=null;render();window.scrollTo(0,0);if(v==="cerca"){var qi=$("#q");if(qi)qi.focus()}}
 
 document.addEventListener("click",function(ev){
- var t=ev.target.closest("[data-go],[data-open],[data-done],[data-deld],[data-ask],[data-cancel],[data-del],[data-copen],[data-newp],[data-nclient],[data-cedit],[data-cdel],[data-delm],[data-bk],[data-pedit],[data-dedit],[data-medit],[data-xcancel],[data-ph],[data-delt],[data-uedit],[data-delu],[data-delp],[data-delmag],[data-tedit],[data-redit],[data-sy],[data-pr],[data-aedit],[data-dela],[data-undo],[data-rv],[data-rvc]");if(!t)return;
+ var t=ev.target.closest("[data-go],[data-open],[data-done],[data-deld],[data-ask],[data-cancel],[data-del],[data-copen],[data-newp],[data-nclient],[data-cedit],[data-cdel],[data-delm],[data-bk],[data-pedit],[data-dedit],[data-medit],[data-xcancel],[data-ph],[data-delt],[data-uedit],[data-delu],[data-delp],[data-delmag],[data-tedit],[data-redit],[data-sy],[data-pr],[data-aedit],[data-dela],[data-undo],[data-rv],[data-rvc],[data-old]");if(!t)return;
  var d=t.dataset;if(d.undo){doUndo();return}if(["deld","delm","delt","delp","delu","dela","delmag","del","cdel"].some(function(k){return d[k]})){UNDO={db:JSON.stringify(DB),cl:JSON.stringify(CL),mag:JSON.stringify(MAG)};showUndo()}
  if(d.done){ev.stopPropagation();var a=d.done.split(":"),p=get(a[0]);p.deadlines.forEach(function(x){if(x.id===a[1])x.done=!x.done});save();render();return}
  if(d.deld){var b=d.deld.split(":"),q=get(b[0]);q.deadlines=q.deadlines.filter(function(x){return x.id!==b[1]&&x.par!==b[1]});save();render();return}
  if(d.go){go(d.go);return}
+ if(d.old){S.old=!S.old;render();return}
  if(d.rv){S.rv=S.rv===d.rv?null:d.rv;render();return}
  if(d.rvc){S.rv=null;render();return}
  if(d.aedit){S.editA=d.aedit.split(":")[1];render();return}
  if(d.dela){var aa=d.dela.split(":"),pa=get(aa[0]);pa.parti=(pa.parti||[]).filter(function(x){return x.id!==aa[1]});save();render();return}
  if(d.sy){syAct(d.sy);return}
  if(d.pr){periodAct(d.pr);return}
- if(d.bk){if(d.bk==="exp")exportB();else if(d.bk==="ics")exportIcs();else if(d.bk==="share")shareB();else if(d.bk==="paste2")pasteRestore();else if(d.bk==="cpy")copyB();else if(d.bk==="pst")parseBackup(($("#paste")||{}).value||"");else if(d.bk==="ok"){DB=S.pend.practices;CL=S.pend.clients;if(S.pend.mag)MAG=S.pend.mag;if(S.pendSY){SY=S.pendSY;S.pendSY=null;saveSY()}S.pend=null;S.msg="Dati ripristinati.";save(1);try{localStorage.setItem(DKEY,"0")}catch(e){}render()}else{S.pend=null;S.pendSY=null;S.msg="";render()}return}
+ if(d.bk){if(d.bk==="exp")exportB();else if(d.bk==="ics")exportIcs();else if(d.bk==="share")shareB();else if(d.bk==="paste2")pasteRestore();else if(d.bk==="cpy")copyB();else if(d.bk==="pst")parseBackup(($("#paste")||{}).value||"");else if(d.bk==="ok"){DB=S.pend.practices;CL=S.pend.clients;if(S.pend.mag)MAG=S.pend.mag;if(S.pendSY){SY=S.pendSY;S.pendSY=null;saveSY();try{localStorage.setItem(BASEKEY,baseSnap())}catch(e){}}S.pend=null;S.msg="Dati ripristinati.";save(1);try{localStorage.setItem(DKEY,"0")}catch(e){}render()}else{S.pend=null;S.pendSY=null;S.msg="";render()}return}
  if(d.uedit){S.editU=d.uedit.split(":")[1];render();return}
  if(d.delu){var a8=d.delu.split(":"),p8=get(a8[0]),u8=p8.udz.filter(function(x){return x.id===a8[1]})[0];p8.udz=p8.udz.filter(function(x){return x.id!==a8[1]});if(u8)p8.deadlines=p8.deadlines.filter(function(x){return x.id!==u8.nid});save();render();return}
  if(d.tedit){S.editT=d.tedit.split(":")[1];render();return}
@@ -642,7 +728,7 @@ document.addEventListener("click",function(ev){
 });
 document.addEventListener("submit",function(ev){
  var f=ev.target.closest("form[data-f]");if(!f)return;ev.preventDefault();
- var v={};new FormData(f).forEach(function(x,k){v[k]=String(x).trim()});var k=f.dataset.f,p=get(S.id);Object.keys(v).forEach(function(q){if(v[q]==="__new__")v[q]=(v[q+"_new"]||"").trim()});learnMag(v,p&&p.phase);
+ var v={};new FormData(f).forEach(function(x,k){v[k]=String(x).trim()});var k=f.dataset.f,p=get(S.id);Object.keys(v).forEach(function(q){if(v[q]==="__new__")v[q]=(v[q+"_new"]||"").trim()});if(!TYPING)learnMag(v,p&&p.phase);
  if(k==="un"){p.deadlines.push({id:uid(),date:v.date,time:v.time,title:v.title,type:"udienza",done:false,ph:p.phase})}
  if(k==="dl"){var nd={id:uid(),date:v.date,time:v.time,title:v.title,type:v.type,done:false,ph:p.phase};p.deadlines.push(nd);mkAdm(p,nd)}
  if(k==="cs"){p.cs=v;syncDl(p,sid(p,"cu"),v.ud,"Udienza in Cassazione"+(v.sez?" – "+v.sez:""),"udienza",v.ut);
@@ -657,14 +743,15 @@ document.addEventListener("submit",function(ev){
  if(k==="ap"){p.ap=v;syncDl(p,sid(p,"au"),v.ud,"Udienza di appello"+(v.coll?" – "+v.coll:""),"udienza",v.ut);
   syncDl(p,sid(p,"am"),v.ud?addDays(v.ud,-16):"","Motivi nuovi e memorie: ultimo giorno utile (15 giorni liberi prima, art. 585 c. 4 c.p.p.)","termine");syncDl(p,sid(p,"ar"),v.ud?addDays(v.ud,-6):"","Appello: memoria di replica, ultimo giorno utile (5 giorni liberi prima)","termine");syncDl(p,sid(p,"apc"),v.citn?addDaysS(p,v.citn,15):"","Richiesta di udienza partecipata (15 gg dalla notifica della citazione, art. 598-bis)","termine");syncDl(p,sid(p,"apv"),v.citn?addDays(addDaysS(p,v.citn,15),-5):"","Preavviso: tra 5 giorni scade la richiesta di udienza partecipata in appello","termine");
   var b1=p.deadlines.filter(function(x){return x.id===sid(p,"am")})[0];if(b1)b1.done=!!v.mn;var b4=p.deadlines.filter(function(x){return x.id===sid(p,"ar")})[0];if(b4)b4.done=!!v.mr;var b5=p.deadlines.filter(function(x){return x.id===sid(p,"apc")})[0];if(b5)b5.done=!!v.rup;var b6=p.deadlines.filter(function(x){return x.id===sid(p,"apv")})[0];if(b6)b6.done=!!v.rup}
- if(k==="ad"){p.ad=v;syncDl(p,sid(p,"atd"),v.td,"Termine per il deposito della motivazione (appello)","termine");
+ if(k==="ad"){p.ad=v;var ca=sentCalc(p,{dl:v.dsa,mod:v.mod,td:v.td,dm:v.dma,ad:v.ad,tg2:v.tg2,dec2:v.dec2});
+  syncDl(p,sid(p,"atd"),ca.td||"","Termine per il deposito della motivazione (appello: "+(ca.tdWhy||"")+")","termine");
   var b2=p.deadlines.filter(function(x){return x.id===sid(p,"atd")})[0];if(b2)b2.done=!!v.dma;
-  syncDl(p,sid(p,"aig"),(v.dec&&v.tg)?addDaysS(p,v.dec,+v.tg):"","Termine per ricorrere in Cassazione ("+v.tg+" gg)","termine");
+  syncDl(p,sid(p,"aig"),ca.scad||"","Termine per ricorrere in Cassazione: atto con i motivi ("+ca.tg+" gg)","termine");
   var b3=p.deadlines.filter(function(x){return x.id===sid(p,"aig")})[0];if(b3)b3.done=!!v.ip}
- if(k==="sn"){p.sn=v;
-  syncDl(p,sid(p,"td"),v.td,"Termine per il deposito della motivazione","termine");
+ if(k==="sn"){p.sn=v;var cs=sentCalc(p,v);
+  syncDl(p,sid(p,"td"),cs.td||"","Termine per il deposito della motivazione ("+(cs.tdWhy||"")+")","termine");
   var a1=p.deadlines.filter(function(x){return x.id===sid(p,"td")})[0];if(a1)a1.done=!!v.dm;
-  syncDl(p,sid(p,"ig"),(v.dec&&v.tg)?addDaysS(p,v.dec,+v.tg):"","Termine per impugnare la sentenza ("+v.tg+" gg)","termine");
+  syncDl(p,sid(p,"ig"),cs.scad||"","Termine per l’appello: atto con i motivi ("+cs.tg+" gg)","termine");
   var a2=p.deadlines.filter(function(x){return x.id===sid(p,"ig")})[0];if(a2)a2.done=!!v.ip}
  if(k==="ud"){p.udz=p.udz||[];var u=v.uid&&p.udz.filter(function(x){return x.id===v.uid})[0];if(!u){u={id:uid(),nid:uid()};p.udz.push(u)}
   u.date=v.date;u.att=v.att;u.mot=v.mot;u.next=v.next;u.ntm=v.ntm;u.nt=v.nt;
@@ -683,11 +770,7 @@ document.addEventListener("submit",function(ev){
   if(sb===SBL[3]){syncDl(p,sid(p,"dpc"),v.notif?addDaysS(p,v.notif,15):"","Termine opposizione a decreto penale (15 gg)","termine");
    var o3=p.deadlines.filter(function(x){return x.id===sid(p,"dpc")})[0];if(o3)o3.done=!!v.opp;
    syncDl(p,sid(p,"udo"),v.udo,"Udienza dopo l’opposizione a decreto penale"+(p.gip?" – "+p.gip:""),"udienza",v.udot)}
-  if(sb===SBL[0])syncDl(p,sid(p,"tind"),v.tind,"Scadenza delle indagini: avviso di conclusione (art. 405) o archiviazione","termine");
-   if(sb===SBL[1]||sb===SBL[4]){syncDl(p,sid(p,"415"),v.a415?addDaysS(p,v.a415,20):"","Termine art. 415-bis (20 gg): memorie e richiesta di interrogatorio","termine");
-    var d415=p.deadlines.filter(function(x){return x.id===sid(p,"415")})[0];if(d415)d415.done=!!(v.mem||v.ri);
-    syncDl(p,sid(p,"415i"),v.ii,"Interrogatorio dell’indagato richiesto dopo l’avviso (art. 415-bis, comma 3)","udienza",v.iit);
-    var d415i=p.deadlines.filter(function(x){return x.id===sid(p,"415i")})[0];if(d415i)d415i.done=!!v.ids;}
+  
   var chiuso=(sb===SBL[2]&&v.esito==="Archiviazione disposta")?"Archiviata":(sb===SBL[3]&&v.esito==="Non opposto (esecutivo)")?"Decreto penale esecutivo":"";
   if(chiuso){p.closed=chiuso;p.closedAuto=true}else if(p.closedAuto){p.closed="";p.closedAuto=false}}
  if(k==="arr"){var a0=p.arr||{},ids=a0.ids||{a:uid(),b:uid(),c:uid(),d:uid()};p.arr={tipo:v.tipo,date:v.date,time:v.time,ud:v.ud,ut:v.ut,ids:ids};
@@ -704,7 +787,10 @@ document.addEventListener("submit",function(ev){
  if(k==="dn"){p.dn=v;syncDl(p,sid(p,"rcu"),v.rcu,"Udienza per il responsabile civile"+(v.rc?" – "+v.rc:""),"udienza",v.rcut)}
  if(k==="cc"){p.cc=v;var E0=p.phase==="Udienza preliminare"?"Decreto che dispone il giudizio (rinvio a giudizio)":"Prosecuzione con fissazione del dibattimento";
   if(v.es===E0&&v.pu){p.db=Object.assign({},p.db||{},{pu:v.pu,pt:v.pt});syncDl(p,sid(p,"pu"),v.pu,"Prima udienza dibattimentale","udienza",v.pt);syncDl(p,sid(p,"lt"),addDays(v.pu,-8),"Deposito lista testi: ultimo giorno utile (7 giorni liberi, art. 468 c.p.p.)","termine");var lt0=p.deadlines.filter(function(x){return x.id===sid(p,"lt")})[0];if(lt0)lt0.done=!!p.db.lt}
-  syncDl(p,sid(p,"ig"),(v.es&&v.es!==E0&&v.es!=="Altro"&&v.dec&&v.tg)?addDaysS(p,v.dec,+v.tg):"","Termine per impugnare la sentenza ("+v.tg+" gg)","termine");
+  var so=v.es&&v.es!==E0&&v.es!=="Altro",c3=so?sentCalc(p,{dl:v.dd,mod:v.mod,td:v.td,dm:v.dm,ad:v.ad,tg2:v.tg2,dec2:v.dec2}):{};
+  syncDl(p,sid(p,"utd"),c3.td||"","Termine per il deposito della motivazione ("+(c3.tdWhy||"")+")","termine");
+  var ip1=p.deadlines.filter(function(x){return x.id===sid(p,"utd")})[0];if(ip1)ip1.done=!!v.dm;
+  syncDl(p,sid(p,"ig"),c3.scad||"","Termine per impugnare la sentenza: atto con i motivi ("+c3.tg+" gg)","termine");
   var ip0=p.deadlines.filter(function(x){return x.id===sid(p,"ig")})[0];if(ip0)ip0.done=!!v.ip}
  if(k==="rv"){var rp=get(v.pid),rd=rp&&rp.deadlines.filter(function(x){return x.id===v.did})[0];
   if(rp&&rd&&v.next){rp.udz=rp.udz||[];var uu={id:uid(),nid:uid(),date:rd.date,att:rd.title,mot:v.mot,next:v.next,ntm:v.ntm,nt:""};rp.udz.push(uu);rd.done=true;
@@ -712,6 +798,15 @@ document.addEventListener("submit",function(ev){
    var adt=(v.adm||"").trim()||("Preparare l’udienza del "+fmt(v.next)),adl=v.admd||addDays(v.next,-lead());if(adl<today()&&v.next>=today()&&!v.admd)adl=today();
    rp.deadlines.push({id:uid(),date:adl,time:"",title:adt,type:"adempimento",done:false,ph:rp.phase})}
   S.rv=null}
+ if(k==="rt"){p.rt=v;syncDl(p,sid(p,"rt"),v.rito?v.ud:"","Udienza – "+String(v.rito||"rito alternativo").toLowerCase(),"udienza",v.ut)}
+ if(k==="du"){p.dur=v;var dc=durCalc(v);
+  syncDl(p,sid(p,"ind"),dc.scad||"","PM: scadenza del termine delle indagini preliminari (art. 405 c. 2)","termine");
+  syncDl(p,sid(p,"indp"),dc.scad?addDays(dc.scad,-30):"","Preavviso: tra 30 giorni scade il termine delle indagini preliminari","termine")}
+ if(k==="ab"){p.a415=v;syncDl(p,sid(p,"415"),v.dn?addDaysS(p,v.dn,20):"","Termine art. 415-bis (20 gg): memorie e richiesta di interrogatorio","termine");
+  var x4=p.deadlines.filter(function(x){return x.id===sid(p,"415")})[0];if(x4)x4.done=!!(v.mem||v.rint);
+  syncDl(p,sid(p,"int"),v.int,"Interrogatorio dell’indagato (art. 415-bis)","udienza",v.intt);
+  var pt=pmTerm(p,v);syncDl(p,sid(p,"pmt"),pt.term||"","PM: termine per esercitare l’azione penale o chiedere l’archiviazione ("+(pt.n||3)+" mesi, art. 407-bis c. 2)","termine");
+  var x5=p.deadlines.filter(function(x){return x.id===sid(p,"pmt")})[0];if(x5)x5.done=!!v.az}
  if(k==="pn"){p.parti=p.parti||[];p.parti.push({id:uid(),ruolo:v.ruolo,nome:v.nome,dif:v.dif,tel:v.tel,pec:v.pec,nt:""})}
  if(k==="pa"){var ax=(p.parti||[]).filter(function(x){return x.id===v.aid})[0];if(ax){ax.ruolo=v.ruolo;ax.nome=v.nome;ax.dif=v.dif;ax.tel=v.tel;ax.pec=v.pec;ax.nt=v.nt}if(!SILENT)S.editA=null}
  if(k==="jf"){if(v.authority!==undefined)setAuth(p,v.authority);setJ(p,v.judge);if(v.pm!==undefined)setPm(p,v.pm);if(v.rggip!==undefined)p.rggip=v.rggip;if(v.rgf!==undefined){p.rgf=p.rgf||{};p.rgf[p.phase]=v.rgf}}
@@ -737,7 +832,7 @@ document.addEventListener("change",function(ev){var s=ev.target;if(s.dataset&&s.
  if(s.dataset&&s.dataset.tm){var a6=s.dataset.tm.split(":"),p6=get(a6[0]);p6.testi.forEach(function(x){if(x.id===a6[1])x.am=s.value});save();return}
  if(s.dataset&&s.dataset.tp){var a7=s.dataset.tp.split(":"),p7=get(a7[0]);p7.prove.forEach(function(x){if(x.id===a7[1]){x.pv=s.value;x.dp=today()}});save();render();return}
  if(s.dataset&&s.dataset.ts){var a4=s.dataset.ts.split(":"),p4=get(a4[0]);p4.testi.forEach(function(x){if(x.id===a4[1])x.st=s.value});save();return}if(s.dataset&&s.dataset.sb){var pp2=get(s.dataset.sb);pp2.sb=s.value;save();render();return}if(s.dataset&&s.dataset.phase){setPhase(get(s.dataset.phase),s.value)}});
-document.addEventListener("input",function(ev){var f=ev.target.closest&&ev.target.closest("form[data-f]");if(!f||!autoOK(f))return;clearTimeout(asT);asT=setTimeout(function(){autoSave(f)},700)});
+document.addEventListener("input",function(ev){var f=ev.target.closest&&ev.target.closest("form[data-f]");if(!f||!autoOK(f))return;clearTimeout(asT);asT=setTimeout(function(){autoSave(f,true)},700)});
 document.addEventListener("change",function(ev){var e=ev.target,f=e.closest&&e.closest("form[data-f]");if(!f||!autoOK(f))return;if(e.dataset&&(e.dataset.auto||e.dataset.newsel&&e.value==="__new__"))return;clearTimeout(asT);autoSave(f)});
 document.addEventListener("focusin",function(ev){var e=ev.target,f=e.closest&&e.closest("form[data-f]"),b=$("#editbar");if(!b)return;clearTimeout(ebT);if(f&&autoOK(f)&&savedBefore(f))b.classList.add("on");else b.classList.remove("on")});
 document.addEventListener("focusout",function(){ebT=setTimeout(function(){var b=$("#editbar"),a=document.activeElement;if(b&&!(a&&a.closest&&a.closest("form[data-f]")))b.classList.remove("on")},300)});
