@@ -126,6 +126,7 @@ function seed(){return [
  notes:[{d:off(-12),t:"Motivi depositati. Valutare concordato sui motivi."}],fee:{total:3500,pay:[{d:off(-90),a:1200},{d:off(-30),a:1200}]}}
 ]}
 
+var SBL=["Indagini in corso","Chiusura indagini e richiesta di rinvio a giudizio","Richiesta di archiviazione","Decreto penale di condanna","Citazione diretta a giudizio","Giudizio immediato","Giudizio direttissimo"];
 var DB=load();var CL=loadC();var MAG=loadM();SY=loadSY();fixData();DB.forEach(function(p){if(p.judge&&!p.fj&&!isInd(p)){p.fj={};p.fj[p.phase]=p.judge}if(!p.a415&&p.sx){var o415=[1,4].map(function(i){return (p.sx[SBL[i]]||{}).a415}).filter(Boolean)[0];if(o415)p.a415={dn:o415}}if(p.authority&&!p.authf&&!isInd(p)){p.authf={};p.authf[p.phase]=p.authority;p.authority=""}if(p.fx)Object.keys(p.fx).forEach(function(ph){if(p.fx[ph]&&p.fx[ph].ruolo){p.rgf=p.rgf||{};if(!p.rgf[ph])p.rgf[ph]=p.fx[ph].ruolo}})});DB.forEach(function(p){p.deadlines.slice().forEach(function(d){mkAdm(p,d)})});save(1);
 var PERS=null;try{navigator.storage.persist().then(function(r){PERS=r;render()}).catch(function(){})}catch(e){}
 function load(){try{var r=localStorage.getItem(KEY);if(r){var p=JSON.parse(r);if(Array.isArray(p))return p}}catch(e){}return seed()}
@@ -516,7 +517,7 @@ function applyAd(p,v){p.ad=v;var ca=sentCalc(p,{dl:v.dsa,mod:v.mod,td:v.td,dm:v.
   var b2=p.deadlines.filter(function(x){return x.id===sid(p,"atd")})[0];if(b2)b2.done=!!v.dma;
   syncDl(p,sid(p,"aig"),ca.scad||"","Termine per ricorrere in Cassazione: atto con i motivi ("+ca.tg+" gg)","termine");
   var b3=p.deadlines.filter(function(x){return x.id===sid(p,"aig")})[0];if(b3)b3.done=!!v.ip}
-var VER="2026.12-d (Claude)";
+var VER="2027.01-a (Claude)";
 function lastUd(p){var u=udienze(p).filter(function(d){return d.ph===p.phase&&d.date<=today()});return u[u.length-1]}
 function decBanner(p){if(p.ad&&p.ad.dsa)return "";var u=lastUd(p);
  return u?'<div class="card" style="background:var(--warn-bg);color:var(--warn)"><b>Udienza di appello del '+fmt(u.date)+'</b>: il dispositivo è stato letto quel giorno?<button class="btn block" data-ap="ad:'+p.id+':'+u.date+'" style="margin-top:8px">Sì, calcola i termini</button></div>':'<div class="sub" style="margin-bottom:8px">Dopo l’udienza di appello inserisci qui la data di lettura del dispositivo: il termine di deposito della motivazione e quello del ricorso in Cassazione compaiono da soli.</div>'}
@@ -573,7 +574,7 @@ function stepper(p){var ci=PHASES.indexOf(p.phase),h=p.hist||{},known=Object.key
   var dt=h[ph]&&h[ph]!=="—"?new Date(h[ph]+"T12:00:00").toLocaleDateString("it-IT",{day:"numeric",month:"short"}):"";
   return '<button class="step '+c+'" data-ph="'+p.id+':'+i+'" aria-label="'+esc(ph)+'"><i>'+(c==="done"?"✓":i+1)+'</i><span>'+SHORT[i]+'</span><small>'+dt+'</small></button>'}).join("")+(p.closed?'<div class="step end"><i>■</i><span>'+esc(p.closed)+'</span><small></small></div>':'')+'</div>'}
 function miniSteps(p){var ci=PHASES.indexOf(p.phase);return '<div class="mini">'+PHASES.map(function(x,i){return '<b class="'+(i<ci?'d':i===ci?'c':'')+'"></b>'}).join("")+'</div>'}
-var SBL=["Indagini in corso","Chiusura indagini e richiesta di rinvio a giudizio","Richiesta di archiviazione","Decreto penale di condanna","Citazione diretta a giudizio","Giudizio immediato","Giudizio direttissimo"];
+
 var ESN={"Imputazione coatta":"Udienza preliminare","Ulteriori indagini":"Indagini preliminari","Richiesta respinta dal GIP":"Indagini preliminari","Opposto: giudizio immediato":"Primo grado – monocratico"};
 var SBN={"Chiusura indagini e richiesta di rinvio a giudizio":"Udienza preliminare","Citazione diretta a giudizio":"Udienza predibattimentale"};
 var A415=["a415","Avviso di conclusione indagini art. 415-bis (data notifica)","d"];
