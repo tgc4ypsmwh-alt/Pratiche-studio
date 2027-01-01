@@ -94,6 +94,9 @@ nav svg{display:block;margin:0 auto 2px}
 <div class="undobar" id="undobar"><span>Elemento eliminato.</span><button data-undo="1">Annulla</button></div>
 <div class="editbar" id="editbar">✎ Stai modificando un dato già inserito. Le modifiche si salvano subito.</div>
 <script>
+window.addEventListener("error",function(e){var a=document.getElementById("app");if(a&&!a.innerHTML.trim()){a.innerHTML='<div style="padding:16px;font-family:-apple-system,sans-serif"><b>Errore di avvio dell’app.</b><div style="margin:8px 0;color:#a3261d">'+String(e.message).replace(/</g,"&lt;")+' (riga '+e.lineno+')</div><div style="font-size:14px">Manda uno screenshot di questa schermata. I tuoi dati non sono stati toccati.</div><button style="margin-top:12px;padding:12px 16px;font-size:16px" onclick="if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})});if(window.caches)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});setTimeout(function(){location.reload()},700)">Svuota la memoria temporanea e riavvia</button></div>'}});
+</script>
+<script>
 (function(){
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(function(){});
 var KEY="pratichePenali.v1";var CKEY="pratichePenali.clients.v1";var DKEY="pratichePenali.dirty";var LKEY="pratichePenali.lead";var MKEY="pratichePenali.mag.v1";var SYKEY="pratichePenali.sync";var BASEKEY="pratichePenali.base",MC=0;var SY={},pushT=null,pushing=false,again=false,pulling=false;var UNDO=null,undoT=null,TYPING=false,SILENT=false,asT=null,flashT=null,ebT=null;var SAVEBTN=/<button class="btn block"(?: style="[^"]*")?>Salva[^<]*<\/button>/g;
@@ -123,7 +126,7 @@ function seed(){return [
  notes:[{d:off(-12),t:"Motivi depositati. Valutare concordato sui motivi."}],fee:{total:3500,pay:[{d:off(-90),a:1200},{d:off(-30),a:1200}]}}
 ]}
 
-var DB=load();var CL=loadC();var MAG=loadM();SY=loadSY();DB.forEach(function(p){if(p.judge&&!p.fj&&!isInd(p)){p.fj={};p.fj[p.phase]=p.judge}if(!p.a415&&p.sx){var o415=[1,4].map(function(i){return (p.sx[SBL[i]]||{}).a415}).filter(Boolean)[0];if(o415)p.a415={dn:o415}}if(p.authority&&!p.authf&&!isInd(p)){p.authf={};p.authf[p.phase]=p.authority;p.authority=""}if(p.fx)Object.keys(p.fx).forEach(function(ph){if(p.fx[ph]&&p.fx[ph].ruolo){p.rgf=p.rgf||{};if(!p.rgf[ph])p.rgf[ph]=p.fx[ph].ruolo}})});DB.forEach(function(p){p.deadlines.slice().forEach(function(d){mkAdm(p,d)})});save(1);
+var DB=load();var CL=loadC();var MAG=loadM();SY=loadSY();fixData();DB.forEach(function(p){if(p.judge&&!p.fj&&!isInd(p)){p.fj={};p.fj[p.phase]=p.judge}if(!p.a415&&p.sx){var o415=[1,4].map(function(i){return (p.sx[SBL[i]]||{}).a415}).filter(Boolean)[0];if(o415)p.a415={dn:o415}}if(p.authority&&!p.authf&&!isInd(p)){p.authf={};p.authf[p.phase]=p.authority;p.authority=""}if(p.fx)Object.keys(p.fx).forEach(function(ph){if(p.fx[ph]&&p.fx[ph].ruolo){p.rgf=p.rgf||{};if(!p.rgf[ph])p.rgf[ph]=p.fx[ph].ruolo}})});DB.forEach(function(p){p.deadlines.slice().forEach(function(d){mkAdm(p,d)})});save(1);
 var PERS=null;try{navigator.storage.persist().then(function(r){PERS=r;render()}).catch(function(){})}catch(e){}
 function load(){try{var r=localStorage.getItem(KEY);if(r){var p=JSON.parse(r);if(Array.isArray(p))return p}}catch(e){}return seed()}
 function save(q){try{localStorage.setItem(KEY,JSON.stringify(DB));localStorage.setItem(CKEY,JSON.stringify(CL));localStorage.setItem(MKEY,JSON.stringify(MAG));if(!q)localStorage.setItem(DKEY,String(+(localStorage.getItem(DKEY)||0)+1))}catch(e){}if(!q)pushSoon()}
@@ -231,7 +234,7 @@ try{claude.use("downloads").then(function(d){DL=d}).catch(function(){})}catch(e)
 function dirty(){try{return +(localStorage.getItem(DKEY)||0)}catch(e){return 0}}
 function lastBk(){try{return localStorage.getItem(BK)}catch(e){return null}}
 function bkNotice(){if(syncOn()&&!SY.err)return "";var lb=lastBk(),dn=dirty();if(lb&&days(lb)>=-14&&dn<30)return "";
- return '<div class="card" style="background:var(--warn-bg);color:var(--warn)"><b>Salva una copia dei tuoi dati.</b> '+(lb?'Ultima copia: '+fmt(lb)+'.':'Non l’hai ancora fatto.')+(dn?' Modifiche dopo l’ultima copia: '+dn+'.':'')+'<button class="btn block" data-bk="share" style="margin-top:10px">Salva ora nelle Note</button>'+(syncOn()?'<div class="sub" style="margin-top:6px">Il salvataggio online non riesce: riprovo da solo appena c’è connessione.</div>':'<button class="btn ghost block" data-go="sync" style="margin-top:6px">Attiva il salvataggio automatico online</button>')+'</div>'}
+ return '<div class="card" style="background:var(--warn-bg);color:var(--warn)"><b>Salva una copia dei tuoi dati.</b> '+(lb?'Ultima copia: '+fmt(lb)+'.':'Non l’hai ancora fatto.')+(dn?' Modifiche dopo l’ultima copia: '+dn+'.':'')+'<button class="btn block" data-bk="share" style="margin-top:10px">Salva ora nelle Note</button>'+(syncOn()?'<div class="sub" style="margin-top:6px">Il salvataggio online non riesce: riprovo da solo appena c’è connessione.</div>':'')+'</div>'}
 function backupCard(){var lb=lastBk();
  var h='<h2>Salva i tuoi dati</h2><div class="card"><div style="margin-bottom:10px"><b>I tuoi dati si salvano da soli su questo iPhone.</b> Aprendo l’icona trovi sempre l’ultima versione. La copia serve solo come scorta, se perdi il telefono o cancelli l’app.</div>'+syBox()+'<div class="sub" style="margin-bottom:12px">'+(lb?'Ultima copia salvata: '+fmt(lb)+'.':'Non hai ancora salvato una copia.')+'</div>'
  +'<button class="btn block" data-bk="share" style="padding:16px;font-size:18px">1. Salva una copia nelle Note</button>'
@@ -283,7 +286,7 @@ function loadBase(){try{return JSON.parse(localStorage.getItem(BASEKEY))||{}}cat
 function fetchRemote(){return gh("GET","/gists/"+SY.gist).then(function(g){var f=g.files&&g.files["pratiche.enc.json"];if(!f)throw new Error("404");return f.truncated?fetch(f.raw_url).then(function(r){return r.text()}):f.content}).then(function(w){var at=JSON.parse(w).at||"";return decB(w,SY.pass).then(function(txt){return {w:w,at:at,o:JSON.parse(txt)}})})}
 function applyMerge(rem){var b=loadBase();MC=0;
  var m=merge3({practices:b.practices||[],clients:b.clients||[],mag:b.mag||[]},{practices:DB,clients:CL,mag:MAG},{practices:rem.o.practices||[],clients:rem.o.clients||[],mag:rem.o.magistrati||[]});
- DB=m.practices;CL=m.clients;MAG=m.mag;save(1);
+ DB=m.practices;CL=m.clients;MAG=m.mag;fixData();save(1);
  S.syncNote="Ho unito le modifiche fatte su un altro dispositivo con le tue."+(MC?" Su "+MC+(MC===1?" dato modificato":" dati modificati")+" da entrambe le parti ho tenuto la versione di questo dispositivo.":"");
  SY.last=rem.at;saveSY()}
 function syncNoteCard(){return S.syncNote?'<div class="card" style="background:var(--warn-bg);color:var(--warn)">'+esc(S.syncNote)+'<button class="btn ghost block" data-sy="okn">Ho capito</button></div>':""}
@@ -292,7 +295,7 @@ function pushNow(){if(!syncOn())return Promise.resolve();if(pushing){again=true;
 function pullCheck(){if(!syncOn()||pulling||pushing)return;pulling=true;
  fetchRemote().then(function(rem){pulling=false;if(rem.at&&SY.last&&rem.at>SY.last){applyMerge(rem);pushSoon();render()}}).catch(function(){pulling=false})}
 function remoteCard(){if(!S.remote)return "";var o=S.remote.o;return '<div class="card" style="background:var(--warn-bg);color:var(--warn)"><b>Online c’è una versione più recente</b> ('+new Date(S.remote.at).toLocaleString("it-IT")+', '+o.clients.length+' clienti, '+o.practices.length+' pratiche). Vuoi usarla?<button class="btn block" data-sy="usa" style="margin-top:8px">Usa la versione online</button><button class="btn ghost block" data-sy="tengo">Tengo questa</button></div>'}
-function syBox(){if(syncOn())return '<div class="card" style="background:var(--bg);margin-bottom:12px"><b>Salvataggio automatico online: attivo</b>'+(SY.err?'<div class="sub" style="color:var(--bad)">Ultimo tentativo non riuscito ('+esc(SY.err)+'): riprovo da solo.</div>':(SY.last?'<div class="sub">Ultimo invio: '+new Date(SY.last).toLocaleString("it-IT")+'</div>':''))+'<button class="btn ghost" data-go="sync" style="padding:6px 0 0">Gestisci</button></div>';
+function syBox(){return "";if(syncOn())return '<div class="card" style="background:var(--bg);margin-bottom:12px"><b>Salvataggio automatico online: attivo</b>'+(SY.err?'<div class="sub" style="color:var(--bad)">Ultimo tentativo non riuscito ('+esc(SY.err)+'): riprovo da solo.</div>':(SY.last?'<div class="sub">Ultimo invio: '+new Date(SY.last).toLocaleString("it-IT")+'</div>':''))+'<button class="btn ghost" data-go="sync" style="padding:6px 0 0">Gestisci</button></div>';
  return '<button class="btn block" data-go="sync" style="padding:16px;font-size:18px;margin-bottom:6px">Attiva il salvataggio automatico online</button><div class="sub" style="margin-bottom:16px">Consigliato: i dati si copiano online da soli, cifrati, e si recuperano con un tocco.</div>'}
 function syncView(){var h='<button class="btn ghost back" data-go="agenda">‹ Indietro</button><h1>Salvataggio automatico</h1>'+pendCard();
  if(syncOn()){h+='<div class="card"><b>Attivo.</b> Ogni modifica viene inviata online da sola, già cifrata.'+(SY.last?'<div class="sub">Ultimo invio: '+new Date(SY.last).toLocaleString("it-IT")+'</div>':'')+(SY.err?'<div class="sub" style="color:var(--bad)">Ultimo errore: '+esc(SY.err)+'. Riprovo da solo.</div>':'')+'<button class="btn block" data-sy="now" style="margin-top:10px">Invia adesso</button><button class="btn danger" data-sy="off">Disattiva</button></div>'}
@@ -513,7 +516,7 @@ function applyAd(p,v){p.ad=v;var ca=sentCalc(p,{dl:v.dsa,mod:v.mod,td:v.td,dm:v.
   var b2=p.deadlines.filter(function(x){return x.id===sid(p,"atd")})[0];if(b2)b2.done=!!v.dma;
   syncDl(p,sid(p,"aig"),ca.scad||"","Termine per ricorrere in Cassazione: atto con i motivi ("+ca.tg+" gg)","termine");
   var b3=p.deadlines.filter(function(x){return x.id===sid(p,"aig")})[0];if(b3)b3.done=!!v.ip}
-var VER="2026.12-c";
+var VER="2026.12-d (Claude)";
 function lastUd(p){var u=udienze(p).filter(function(d){return d.ph===p.phase&&d.date<=today()});return u[u.length-1]}
 function decBanner(p){if(p.ad&&p.ad.dsa)return "";var u=lastUd(p);
  return u?'<div class="card" style="background:var(--warn-bg);color:var(--warn)"><b>Udienza di appello del '+fmt(u.date)+'</b>: il dispositivo è stato letto quel giorno?<button class="btn block" data-ap="ad:'+p.id+':'+u.date+'" style="margin-top:8px">Sì, calcola i termini</button></div>':'<div class="sub" style="margin-bottom:8px">Dopo l’udienza di appello inserisci qui la data di lettura del dispositivo: il termine di deposito della motivazione e quello del ricorso in Cassazione compaiono da soli.</div>'}
@@ -697,7 +700,11 @@ function cform(){
  var f=function(n,l,t){return '<label>'+l+'</label><input name="'+n+'" type="'+(t||"text")+'" value="'+esc(c[n])+'"'+(n==="name"?" required":"")+'>'};
  return '<button class="btn ghost back" '+(S.eid?'data-copen="'+S.eid+'"':'data-go="clients"')+'>‹ Indietro</button><h1>'+(S.eid?'Modifica cliente':'Nuovo cliente')+'</h1><form class="card" data-f="ncl">'+(S.eid?EN:"")+''+f("name","Cognome e nome (o sigla) — es. Rossi Mario")+'<label>Qualità</label><select name="ruolo">'+["Indagato/imputato","Persona offesa"].map(function(x){return '<option'+(c.ruolo===x?' selected':'')+'>'+x+'</option>'}).join("")+'</select>'+f("cf","Codice fiscale")+f("phone","Telefono","tel")+f("email","Email","email")+'<label>Note</label><textarea name="notes">'+esc(c.notes)+'</textarea>'+(S.eid?'':'<button class="btn block">Aggiungi cliente</button>')+'</form>';
 }
-function render(){S.pr=false;
+function fixData(){DB.forEach(function(p){if(!Array.isArray(p.deadlines))p.deadlines=[];if(!Array.isArray(p.misure))p.misure=[]})}
+function showErr(e){app.innerHTML='<div class="card" style="border:2px solid var(--bad)"><b>Errore dell’app</b><div class="sub" style="margin:6px 0">'+esc(e&&e.message||e)+'</div><div class="sub">I dati non sono stati toccati. Manda uno screenshot di questa schermata.</div><button class="btn block" data-go="agenda" style="margin-top:8px">Torna alle Scadenze</button><button class="btn ghost block" data-bk="clr">Svuota la memoria temporanea e riavvia</button></div>'}
+function clearCache(){var a=[];if(navigator.serviceWorker)a.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));if(window.caches)a.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));Promise.all(a).then(function(){location.reload()})}
+function render(){try{renderInner()}catch(e){showErr(e)}}
+function renderInner(){S.pr=false;
  var V={agenda:agenda,list:list,detail:detail,clients:clients,cdetail:cdetail,cform:cform,form:form,mag:mag,cerca:cerca,sync:syncView};app.innerHTML=V[S.view]().replace(SAVEBTN,"")+magLists();
  document.querySelectorAll("nav button").forEach(function(b){var v=S.view==="detail"||S.view==="form"?"list":S.view==="cdetail"||S.view==="cform"?"clients":S.view;if(b.dataset.go===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  var cs=document.querySelector(".step.cur");if(cs){var sc=cs.parentNode;sc.scrollLeft=cs.offsetLeft-(sc.clientWidth-cs.clientWidth)/2}
@@ -719,7 +726,7 @@ document.addEventListener("click",function(ev){
  if(d.dela){var aa=d.dela.split(":"),pa=get(aa[0]);pa.parti=(pa.parti||[]).filter(function(x){return x.id!==aa[1]});save();render();return}
  if(d.sy){syAct(d.sy);return}
  if(d.pr){periodAct(d.pr);return}
- if(d.bk){if(d.bk==="exp")exportB();else if(d.bk==="ics")exportIcs();else if(d.bk==="share")shareB();else if(d.bk==="paste2")pasteRestore();else if(d.bk==="cpy")copyB();else if(d.bk==="pst")parseBackup(($("#paste")||{}).value||"");else if(d.bk==="ok"){DB=S.pend.practices;CL=S.pend.clients;if(S.pend.mag)MAG=S.pend.mag;if(S.pendSY){SY=S.pendSY;S.pendSY=null;saveSY();try{localStorage.setItem(BASEKEY,baseSnap())}catch(e){}}S.pend=null;S.msg="Dati ripristinati.";save(1);try{localStorage.setItem(DKEY,"0")}catch(e){}render()}else{S.pend=null;S.pendSY=null;S.msg="";render()}return}
+ if(d.bk){if(d.bk==="exp")exportB();else if(d.bk==="ics")exportIcs();else if(d.bk==="clr")clearCache();else if(d.bk==="share")shareB();else if(d.bk==="paste2")pasteRestore();else if(d.bk==="cpy")copyB();else if(d.bk==="pst")parseBackup(($("#paste")||{}).value||"");else if(d.bk==="ok"){DB=S.pend.practices;CL=S.pend.clients;if(S.pend.mag)MAG=S.pend.mag;fixData();if(S.pendSY){SY=S.pendSY;S.pendSY=null;saveSY();try{localStorage.setItem(BASEKEY,baseSnap())}catch(e){}}S.pend=null;S.msg="Dati ripristinati.";save(1);try{localStorage.setItem(DKEY,"0")}catch(e){}render()}else{S.pend=null;S.pendSY=null;S.msg="";render()}return}
  if(d.uedit){S.editU=d.uedit.split(":")[1];render();return}
  if(d.delu){var a8=d.delu.split(":"),p8=get(a8[0]),u8=p8.udz.filter(function(x){return x.id===a8[1]})[0];p8.udz=p8.udz.filter(function(x){return x.id!==a8[1]});if(u8)p8.deadlines=p8.deadlines.filter(function(x){return x.id!==u8.nid});save();render();return}
  if(d.tedit){S.editT=d.tedit.split(":")[1];render();return}
